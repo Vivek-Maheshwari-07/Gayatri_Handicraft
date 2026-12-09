@@ -1,0 +1,446 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "Gayatri Handicraft",
+
+  "navHome": "Home",
+  "navKarigar": "Karigars",
+  "navHelpers": "Helpers",
+  "navMore": "More",
+
+  "overviewTitle": "Overview",
+  "statActiveKarigars": "Active karigars",
+  "statToPay": "To pay karigars",
+  "statAdvance": "Advance with karigars",
+
+  "karigarTitle": "Karigars",
+  "searchHint": "Search by name, phone or area",
+  "filterActive": "Active",
+  "filterInactive": "Inactive",
+  "filterAll": "All",
+  "addKarigar": "Add karigar",
+  "editKarigar": "Edit karigar",
+  "emptyKarigar": "No karigars yet. Tap Add karigar to start.",
+  "noMatches": "No karigar matches your search.",
+
+  "fieldName": "Name",
+  "fieldPhone": "Phone number",
+  "fieldArea": "Village or area",
+  "fieldNotes": "Notes",
+  "nameRequired": "Please enter a name",
+  "phoneInvalid": "Enter a valid phone number or leave it empty",
+
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "call": "Call",
+
+  "statusActive": "Active",
+  "statusInactive": "Inactive",
+  "markInactive": "Mark inactive",
+  "markActive": "Mark active",
+
+  "balanceToPay": "To pay {amount}",
+  "@balanceToPay": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "balanceAdvance": "Advance {amount}",
+  "@balanceAdvance": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "balanceSettled": "Settled",
+
+  "deleteKarigarTitle": "Delete karigar?",
+  "deleteKarigarBody": "{name} will be removed. This cannot be undone.",
+  "@deleteKarigarBody": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "cannotDeleteHasRecords": "This karigar has lots or payments, so it cannot be deleted. Mark her inactive instead.",
+  "karigarSaved": "Karigar saved",
+
+  "khataTitle": "Khata",
+  "viewKhata": "Khata",
+  "khataEmpty": "Nothing in the khata yet.",
+  "statEarned": "Earned",
+  "statPaid": "Paid",
+  "statAdjust": "Penalty / bonus",
+  "ledgerEarned": "Bill {billNo}: {count} good pieces received",
+  "@ledgerEarned": {
+    "placeholders": {
+      "billNo": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
+  "ledgerPayment": "Payment",
+  "ledgerPenalty": "Penalty",
+  "ledgerBonus": "Bonus",
+  "ledgerForBill": "for bill {billNo}",
+  "@ledgerForBill": {
+    "placeholders": {
+      "billNo": {"type": "String"}
+    }
+  },
+  "ledgerBalance": "Balance: {balance}",
+  "@ledgerBalance": {
+    "placeholders": {
+      "balance": {"type": "String"}
+    }
+  },
+  "addPayment": "Add payment",
+  "editPayment": "Edit payment",
+  "paymentAmount": "Amount",
+  "paymentDate": "Date paid",
+  "paymentMode": "Paid by",
+  "modeCash": "Cash",
+  "modeUpi": "UPI",
+  "forBill": "For bill (optional)",
+  "noBill": "Not for a particular bill",
+  "paymentNotes": "Notes",
+  "paymentSaved": "Payment saved",
+  "deletePaymentTitle": "Delete payment?",
+  "deletePaymentBody": "This payment will be removed from the khata.",
+  "afterToPay": "After this you will owe {amount}",
+  "@afterToPay": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "afterAdvance": "After this an advance of {amount} is outstanding",
+  "@afterAdvance": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "afterSettled": "After this the account is settled",
+  "adjustmentTitle": "Penalty or bonus",
+  "editAdjustment": "Edit penalty or bonus",
+  "kindPenalty": "Penalty",
+  "kindBonus": "Bonus",
+  "adjustmentHelpPenalty": "A penalty is deducted from what you owe her.",
+  "adjustmentHelpBonus": "A bonus is added to what you owe her.",
+  "adjustmentReason": "Reason",
+  "adjustmentReasonRequired": "Write the reason",
+  "adjustmentDate": "Date",
+  "adjustmentSaved": "Saved",
+  "deleteAdjustmentTitle": "Delete this entry?",
+  "deleteAdjustmentBody": "It will be removed from the khata.",
+  "lotsCount": "{count, plural, =0{No lots yet} =1{1 lot} other{{count} lots}}",
+  "@lotsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "lotsTitle": "Lots",
+  "newLot": "New lot",
+  "editLot": "Edit lot",
+  "noLotsYet": "No lots yet. Tap New lot when you give raw material.",
+  "lotBillNo": "Bill no.",
+  "lotIssueDate": "Date given",
+  "lotDueDate": "Due date",
+  "lotDueDateNone": "No due date",
+  "lotRawMaterial": "Raw material amount (shown on bill)",
+  "lotNotes": "Notes",
+  "itemsTitle": "Items",
+  "addItem": "Add item",
+  "removeItem": "Remove item",
+  "itemNumber": "Item {number}",
+  "@itemNumber": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "itemCategory": "Type",
+  "categoryPurse": "Purse",
+  "categoryKurti": "Kurti",
+  "categoryCoatSuit": "Coat suit",
+  "categoryOther": "Other",
+  "itemName": "Item name",
+  "itemVariety": "Variety",
+  "itemSize": "Size",
+  "itemQty": "Quantity (pieces)",
+  "itemRate": "Rate per piece",
+  "required": "Required",
+  "qtyInvalid": "Enter a whole number above 0",
+  "rateInvalid": "Enter a valid rate",
+  "amountInvalid": "Enter a valid amount",
+  "billNoRequired": "Enter a bill number",
+  "billNoUsedTitle": "Bill number already used",
+  "billNoUsedBody": "Bill no. {billNo} is already used for another lot of this karigar. Use it anyway?",
+  "@billNoUsedBody": {
+    "placeholders": {
+      "billNo": {"type": "String"}
+    }
+  },
+  "useAnyway": "Use anyway",
+  "changeIt": "Change it",
+  "atLeastOneItem": "Add at least one item",
+  "lotSaved": "Lot saved",
+  "deleteLotTitle": "Delete lot?",
+  "deleteLotBody": "Bill {billNo} with all its items and received pieces will be removed. This cannot be undone.",
+  "@deleteLotBody": {
+    "placeholders": {
+      "billNo": {"type": "String"}
+    }
+  },
+  "lotBillTitle": "Bill {billNo}",
+  "@lotBillTitle": {
+    "placeholders": {
+      "billNo": {"type": "String"}
+    }
+  },
+  "lotLate": "Late",
+  "lotDone": "Done",
+  "lotPiecesGiven": "{count} given",
+  "@lotPiecesGiven": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "lotPiecesPending": "{count} pending",
+  "@lotPiecesPending": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "lotDueOn": "Due {date}",
+  "@lotDueOn": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "lotGivenOn": "Given {date}",
+  "@lotGivenOn": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "rawMaterial": "Raw material",
+  "orderValue": "Order value",
+  "earnedSoFar": "Earned so far",
+  "rawMaterialLine": "Raw material {amount}",
+  "@rawMaterialLine": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "given": "Given",
+  "good": "Good",
+  "repair": "Repair",
+  "waste": "Waste",
+  "pending": "Pending",
+  "lotErrRemovedItem": "This item already has received pieces, so it cannot be removed.",
+  "lotErrQty": "Quantity cannot be less than the pieces already received.",
+  "receiptsTitle": "Received pieces",
+  "receivePieces": "Receive pieces",
+  "editReceipt": "Edit receipt",
+  "noReceiptsYet": "Nothing received yet.",
+  "receiptDate": "Date received",
+  "receiptNotes": "Notes",
+  "pendingNow": "Pending now: {count}",
+  "@pendingNow": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "receiptHelp": "Good pieces are paid. Repair pieces go back to the karigar and stay pending. Waste pieces are not paid.",
+  "defectReason": "Reason for repair or waste",
+  "reasonRequired": "Write the reason for the repair or waste pieces",
+  "reasonStitching": "Stitching",
+  "reasonWrongSize": "Wrong size",
+  "reasonStain": "Stain or mark",
+  "reasonZipChain": "Zip or chain",
+  "reasonCutting": "Cutting mistake",
+  "piecesInvalid": "Enter a whole number",
+  "piecesTooMany": "Good + repair + waste cannot be more than pending ({count})",
+  "@piecesTooMany": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "enterAtLeastOnePiece": "Enter at least one piece",
+  "receiptSaved": "Receipt saved",
+  "receiptEarns": "This receipt earns {amount}",
+  "@receiptEarns": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "receivedOn": "Received {date}",
+  "@receivedOn": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "deleteReceiptTitle": "Delete receipt?",
+  "deleteReceiptBody": "This receipt will be removed and the pieces become pending again.",
+  "receiptErrTooMany": "More pieces were received than were given. Please check the numbers.",
+  "receiptErrWrongLot": "One of the items does not belong to this lot.",
+  "allReceived": "Everything is received. Nothing is pending.",
+
+  "helpersTitle": "Helpers",
+  "helpersComingSoon": "Helper hours and payments will be added in a later step.",
+
+  "moreTitle": "More",
+  "shopName": "Gayatri Handicraft",
+  "shopPhone": "6352077465",
+  "moreComingSoon": "Language settings will be added later.",
+
+  "billDocBill": "BILL",
+  "billDocSlip": "DAILY SLIP",
+  "billNoShort": "Bill no.",
+  "billKarigar": "Karigar",
+  "billPhone": "Phone",
+  "billItemsGiven": "Items given",
+  "billColItem": "Item",
+  "billColRate": "Rate",
+  "billColAmount": "Amount",
+  "billColDate": "Date",
+  "billColReason": "Reason",
+  "billColBill": "Bill",
+  "billReceived": "Pieces received",
+  "billMoney": "Payments, penalty and bonus",
+  "billPrevious": "Previous balance",
+  "billAdjust": "Bonus − penalty",
+  "billBalanceNow": "Balance now",
+  "billTotal": "Total",
+  "billPrepared": "Prepared on {date}",
+  "@billPrepared": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "billPageTitle": "Bill",
+  "slipPageTitle": "Day slip",
+  "viewBillPdf": "Bill PDF",
+  "daySlip": "Day slip",
+  "slipPickDate": "Choose the day for the slip",
+  "billCreateFailed": "Could not create the PDF. Please try again.",
+  "shopDetails": "Shop details",
+  "shopAddress": "Address (printed on bills)",
+  "shopAddressHint": "Shop address",
+  "shopSaved": "Shop details saved",
+  "addHelper": "Add helper",
+  "editHelper": "Edit helper",
+  "emptyHelpers": "No helpers yet. Tap Add helper to add a shop or godown worker.",
+  "helperRate": "Rate per hour",
+  "helperSaved": "Helper saved",
+  "helperPerHour": "{rate} per hour",
+  "@helperPerHour": {"placeholders": {"rate": {"type": "String"}}},
+  "helperHours": "{hours} hours",
+  "@helperHours": {"placeholders": {"hours": {"type": "String"}}},
+  "deleteHelperTitle": "Delete helper?",
+  "deleteHelperBody": "This helper will be removed. This cannot be undone.",
+  "cannotDeleteHelper": "This helper has hours or payments, so it cannot be deleted. Mark the helper inactive instead.",
+  "helperHistory": "Hours and payments",
+  "helperHistoryEmpty": "No hours or payments yet.",
+  "addHours": "Add hours",
+  "editHours": "Edit hours",
+  "hoursWorked": "Hours worked",
+  "hoursOvertime": "Overtime hours",
+  "hoursRate": "Rate per hour (this day)",
+  "hoursDay": "Day",
+  "hoursInvalid": "Enter hours like 8 or 8.5",
+  "hoursNeeded": "Enter hours worked or overtime",
+  "hoursTooMany": "A day cannot have more than 24 hours",
+  "hoursEarns": "This day earns {amount}",
+  "@hoursEarns": {"placeholders": {"amount": {"type": "String"}}},
+  "hoursDayExists": "This day already has hours. Saving will change them.",
+  "hoursSaved": "Hours saved",
+  "deleteHoursTitle": "Delete these hours?",
+  "deleteHoursBody": "The day will be removed from the account.",
+  "helperWorkedLine": "Worked {hours} h",
+  "@helperWorkedLine": {"placeholders": {"hours": {"type": "String"}}},
+  "helperWorkedOvertime": "Worked {hours} h + {overtime} h overtime",
+  "@helperWorkedOvertime": {"placeholders": {"hours": {"type": "String"}, "overtime": {"type": "String"}}},
+  "helperAtRate": "at {rate} per hour",
+  "@helperAtRate": {"placeholders": {"rate": {"type": "String"}}},
+  "helperSlip": "Slip",
+  "helperSlipTitle": "Helper slip",
+  "slipPickRange": "Choose the dates for the slip",
+  "helperPaymentSaved": "Payment saved",
+  "slipHelperDoc": "HELPER SLIP",
+  "slipPeriod": "Period",
+  "slipDays": "Days worked",
+  "slipColHours": "Hours",
+  "slipColOvertime": "Overtime",
+  "slipColTotalHours": "Total hours",
+  "slipPayments": "Payments and advances",
+  "slipEarnedHours": "Earned",
+  "slipHelperNone": "Nothing in these dates.",
+  "statHelpersToPay": "To pay helpers",
+  "statOpenLots": "Open lots",
+  "statPendingPieces": "Pieces pending",
+  "statReceivedToday": "Received today",
+  "overviewLate": "Late lots",
+  "overviewNoLate": "No late lots. Everything is on time.",
+  "overviewLateMore": "{count, plural, =1{+1 more late lot} other{+{count} more late lots}}",
+  "@overviewLateMore": {"placeholders": {"count": {"type": "int"}}},
+  "overviewLateLine": "Bill {bill} • due {date} • {count} pending",
+  "@overviewLateLine": {"placeholders": {"bill": {"type": "String"}, "date": {"type": "String"}, "count": {"type": "int"}}},
+  "overviewOwed": "Owed to karigars",
+  "overviewOwedNone": "Nobody is owed anything.",
+  "reportsTitle": "Reports",
+  "reportsSubtitle": "Pieces, work and payments for any dates",
+  "reportToday": "Today",
+  "reportLast7": "Last 7 days",
+  "reportThisMonth": "This month",
+  "reportLastMonth": "Last month",
+  "reportCustom": "Choose dates",
+  "reportPickRange": "Choose the dates for the report",
+  "reportPieces": "Pieces received",
+  "reportGood": "Good",
+  "reportRepair": "Repair",
+  "reportWaste": "Waste",
+  "reportKarigarWork": "Karigar work",
+  "reportKarigarWorkHelp": "Good pieces x rate, plus bonus, minus penalty",
+  "reportPaidKarigars": "Paid to karigars",
+  "reportHelperHours": "Helper hours",
+  "reportHelperEarned": "Helper wages",
+  "reportHelperPaid": "Paid to helpers",
+  "reportWorkCost": "Cost of work",
+  "reportPaidOut": "Paid out",
+  "reportKarigarsHeader": "Karigars",
+  "reportHelpersHeader": "Helpers",
+  "reportNothing": "Nothing happened in these dates.",
+  "reportPieceLine": "{good} good • {repair} repair • {waste} waste",
+  "@reportPieceLine": {"placeholders": {"good": {"type": "int"}, "repair": {"type": "int"}, "waste": {"type": "int"}}},
+  "reportPaidLine": "Paid {amount}",
+  "@reportPaidLine": {"placeholders": {"amount": {"type": "String"}}},
+  "backupTitle": "Backup and restore",
+  "backupNever": "No backup made yet",
+  "backupLastOn": "Last backup: {date}",
+  "@backupLastOn": {"placeholders": {"date": {"type": "String"}}},
+  "backupHelp": "A backup file holds all your data. Keep a copy outside this phone, for example on Google Drive.",
+  "backupShare": "Back up and share",
+  "backupShareHint": "Send the file to Google Drive, WhatsApp or e-mail.",
+  "backupSave": "Save to phone",
+  "backupSaved": "Backup file saved",
+  "backupShared": "Backup file ready",
+  "backupFailed": "Could not make the backup. Please try again.",
+  "backupReminderTitle": "Back up your data",
+  "backupReminderNever": "You have not made a backup yet.",
+  "backupReminderOld": "Last backup was {days} days ago.",
+  "@backupReminderOld": {"placeholders": {"days": {"type": "int"}}},
+  "restoreTitle": "Restore",
+  "restoreHelp": "Replaces everything in the app with a backup file. Make a backup first if the current data matters.",
+  "restorePick": "Choose backup file",
+  "restoreConfirmTitle": "Replace all data?",
+  "restoreConfirmBody": "Backup made on {date}. Karigars: {karigars}, helpers: {helpers}, lots: {lots}, payments: {payments}. Everything in the app now will be replaced. This cannot be undone.",
+  "@restoreConfirmBody": {"placeholders": {"date": {"type": "String"}, "karigars": {"type": "int"}, "helpers": {"type": "int"}, "lots": {"type": "int"}, "payments": {"type": "int"}}},
+  "restoreUnknownDate": "an unknown date",
+  "restoreAction": "Replace data",
+  "restoreDone": "Data restored",
+  "restoreFailed": "Could not restore. Nothing was changed.",
+  "restoreBadFile": "This is not a readable backup file.",
+  "restoreNotOurs": "This file is not a Gayatri Handicraft backup.",
+  "restoreTooNew": "This backup was made by a newer version of the app. Update the app first.",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "retry": "Retry"
+}
