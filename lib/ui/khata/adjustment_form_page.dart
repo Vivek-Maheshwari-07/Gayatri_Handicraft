@@ -6,6 +6,7 @@ import '../../core/money.dart';
 import '../../data/ledger.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/ledger_store.dart';
+import '../common/unsaved_changes_guard.dart';
 import 'form_parts.dart';
 
 /// A penalty (deducted) or a bonus (added) for a karigar. Pass [adjustment]
@@ -25,22 +26,42 @@ class _AdjustmentFormPageState extends State<AdjustmentFormPage> {
   final _amount = TextEditingController();
   final _reason = TextEditingController();
   late DateTime _date;
+  late DateTime _initDate;
   late AdjustmentKind _kind;
+  late AdjustmentKind _initKind;
   int? _lotId;
+  int? _initLotId;
+  String _initAmount = '';
+  String _initReason = '';
   bool _saving = false;
+  bool _saved = false;
 
   bool get _editing => widget.adjustment != null;
+
+  bool get _isDirty {
+    if (_saved) return false;
+    return _date != _initDate ||
+        _kind != _initKind ||
+        _lotId != _initLotId ||
+        _amount.text != _initAmount ||
+        _reason.text != _initReason;
+  }
 
   @override
   void initState() {
     super.initState();
     final a = widget.adjustment;
     _date = a?.date ?? Dates.today();
+    _initDate = _date;
     _kind = a?.kind ?? AdjustmentKind.penalty;
+    _initKind = _kind;
     _lotId = a?.lotId;
+    _initLotId = _lotId;
     if (a != null) {
       _amount.text = Money.toInput(a.amountPaise);
       _reason.text = a.reason;
+      _initAmount = _amount.text;
+      _initReason = _reason.text;
     }
     // An old "saved" message must not cover the Save button.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -75,6 +96,7 @@ class _AdjustmentFormPageState extends State<AdjustmentFormPage> {
           reason: _reason.text,
         ),
       );
+      _saved = true;
       messenger.showSnackBar(SnackBar(content: Text(t.adjustmentSaved)));
       navigator.pop();
     } catch (_) {
@@ -105,22 +127,26 @@ class _AdjustmentFormPageState extends State<AdjustmentFormPage> {
     final t = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_editing ? t.editAdjustment : t.adjustmentTitle),
-        actions: [
-          if (_editing)
-            IconButton(
-              tooltip: t.delete,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _delete,
-            ),
-        ],
-      ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
+    return UnsavedChangesGuard(
+      isDirty: () => _isDirty,
+      listenable: Listenable.merge([_amount, _reason]),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_editing ? t.editAdjustment : t.adjustmentTitle),
+          actions: [
+            if (_editing)
+              IconButton(
+                tooltip: t.delete,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: _delete,
+              ),
+          ],
+        ),
+        body: SafeArea(
+          child: Form(
+            key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
               SegmentedButton<AdjustmentKind>(
@@ -183,6 +209,7 @@ class _AdjustmentFormPageState extends State<AdjustmentFormPage> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

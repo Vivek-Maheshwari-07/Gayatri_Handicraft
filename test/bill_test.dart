@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:purse_manager/data/app_database.dart';
 import 'package:purse_manager/data/backup_service.dart';
 import 'package:purse_manager/data/bill.dart';
@@ -15,6 +16,8 @@ import 'package:purse_manager/data/lot_repository.dart';
 import 'package:purse_manager/data/receipt.dart';
 import 'package:purse_manager/data/receipt_repository.dart';
 import 'package:purse_manager/pdf/bill_pdf.dart';
+import 'package:purse_manager/pdf/pdf_parts.dart';
+import 'package:purse_manager/pdf/shaped_text.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -132,6 +135,36 @@ void main() {
       expect(restored.phone2, '9876500000');
       expect(restored.email, 'shop@example.com');
       expect(restored.address, 'Market Road');
+    });
+
+    test('saveDetails round-trips shop_name and shop_phone and survives backup', () async {
+      await bills.saveDetails(
+        name: '  New Gayatri Shop  ',
+        phone: ' 9876543210 ',
+        gujaratiName: '',
+        tagline: '',
+        phone2: '',
+        email: '',
+        address: '',
+      );
+      final saved = await bills.shop();
+      expect(saved.name, 'New Gayatri Shop');
+      expect(saved.phone, '9876543210');
+
+      final json = await BackupService(db).export();
+      await bills.saveDetails(
+        name: 'Other Shop',
+        phone: '9999999999',
+        gujaratiName: '',
+        tagline: '',
+        phone2: '',
+        email: '',
+        address: '',
+      );
+      await BackupService(db).restore(json);
+      final restored = await bills.shop();
+      expect(restored.name, 'New Gayatri Shop');
+      expect(restored.phone, '9876543210');
     });
   });
 
@@ -353,6 +386,36 @@ void main() {
       // More than one page object in the file.
       final text = String.fromCharCodes(bytes);
       expect(RegExp(r'/Type\s*/Page\b').allMatches(text).length, greaterThan(1));
+    });
+
+    test('pdfPaperHeader omits indigo box when gujaratiName is empty', () {
+      bool hasIndigoBox(pw.Widget? root) {
+        if (root == null) return false;
+        if (root is pw.Container) {
+          final d = root.decoration;
+          if (d is pw.BoxDecoration && d.color == pdfBrand && root.padding != null) {
+            return true;
+          }
+        }
+        if (root is pw.Padding) return hasIndigoBox(root.child);
+        if (root is pw.Center) return hasIndigoBox(root.child);
+        if (root is pw.Column) return root.children.any(hasIndigoBox);
+        return false;
+      }
+
+      final withoutGu = pdfPaperHeader(
+        ShapedTextCache(),
+        const ShopInfo(name: 'Gayatri Handicraft', gujaratiName: ''),
+        'Mo.',
+      );
+      expect(hasIndigoBox(withoutGu), isFalse);
+
+      final withGu = pdfPaperHeader(
+        ShapedTextCache(),
+        const ShopInfo(name: 'Gayatri Handicraft', gujaratiName: 'ગાયત્રી હેન્ડીક્રાફ્ટ'),
+        'Mo.',
+      );
+      expect(hasIndigoBox(withGu), isTrue);
     });
   });
 }

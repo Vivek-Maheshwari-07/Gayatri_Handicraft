@@ -8,6 +8,7 @@ import '../../data/receipt.dart';
 import '../../data/receipt_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/lot_store.dart';
+import '../common/unsaved_changes_guard.dart';
 import 'item_labels.dart';
 
 /// Pieces coming back from the karigar: good, repair and waste per item.
@@ -25,7 +26,11 @@ class ReceiptFormPage extends StatefulWidget {
 /// Controllers and limits for one item while the form is open.
 class _LineDraft {
   _LineDraft({required this.item, required this.pendingBefore, ReceiptLine? line})
-    : good = TextEditingController(text: _text(line?.goodQty)),
+    : initGood = _text(line?.goodQty),
+      initRepair = _text(line?.repairQty),
+      initWaste = _text(line?.wasteQty),
+      initReason = line?.defectReason ?? '',
+      good = TextEditingController(text: _text(line?.goodQty)),
       repair = TextEditingController(text: _text(line?.repairQty)),
       waste = TextEditingController(text: _text(line?.wasteQty)),
       reason = TextEditingController(text: line?.defectReason ?? '');
@@ -37,10 +42,20 @@ class _LineDraft {
   /// Pieces of this item that were still to come before this receipt.
   final int pendingBefore;
 
+  final String initGood;
+  final String initRepair;
+  final String initWaste;
+  final String initReason;
   final TextEditingController good;
   final TextEditingController repair;
   final TextEditingController waste;
   final TextEditingController reason;
+
+  bool get isDirty =>
+      good.text != initGood ||
+      repair.text != initRepair ||
+      waste.text != initWaste ||
+      reason.text != initReason;
 
   int get goodQty => int.tryParse(good.text.trim()) ?? 0;
   int get repairQty => int.tryParse(repair.text.trim()) ?? 0;
@@ -62,16 +77,28 @@ class _ReceiptFormPageState extends State<ReceiptFormPage> {
   final _notes = TextEditingController();
   final List<_LineDraft> _drafts = [];
   late DateTime _date;
+  late DateTime _initDate;
+  String _initNotes = '';
   bool _saving = false;
+  bool _saved = false;
 
   bool get _editing => widget.receipt != null;
+
+  bool get _isDirty {
+    if (_saved) return false;
+    return _date != _initDate ||
+        _notes.text != _initNotes ||
+        _drafts.any((d) => d.isDirty);
+  }
 
   @override
   void initState() {
     super.initState();
     final receipt = widget.receipt;
     _date = receipt?.date ?? Dates.today();
+    _initDate = _date;
     _notes.text = receipt?.notes ?? '';
+    _initNotes = _notes.text;
 
     for (final item in widget.lot.items) {
       ReceiptLine? line;
@@ -146,6 +173,7 @@ class _ReceiptFormPageState extends State<ReceiptFormPage> {
     setState(() => _saving = true);
     try {
       await store.saveReceipt(receipt, karigarId: widget.lot.karigarId);
+      _saved = true;
       messenger.showSnackBar(SnackBar(content: Text(t.receiptSaved)));
       navigator.pop();
     } on ReceiptException catch (e) {
@@ -205,22 +233,29 @@ class _ReceiptFormPageState extends State<ReceiptFormPage> {
     final t = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_editing ? t.editReceipt : t.receivePieces),
-        actions: [
-          if (_editing)
-            IconButton(
-              tooltip: t.delete,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _delete,
-            ),
-        ],
-      ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
+    return UnsavedChangesGuard(
+      isDirty: () => _isDirty,
+      listenable: Listenable.merge([
+        _notes,
+        for (final d in _drafts) ...d.controllers,
+      ]),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_editing ? t.editReceipt : t.receivePieces),
+          actions: [
+            if (_editing)
+              IconButton(
+                tooltip: t.delete,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: _delete,
+              ),
+          ],
+        ),
+        body: SafeArea(
+          child: Form(
+            key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
               InkWell(
@@ -255,19 +290,22 @@ class _ReceiptFormPageState extends State<ReceiptFormPage> {
               const SizedBox(height: 16),
               ListenableBuilder(
                 listenable: Listenable.merge([
-                  for (final d in _drafts) ...[d.good],
+                  for (final d in _drafts) ...[d.good, d.repair, d.waste],
                 ]),
-                builder: (context, _) => Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: scheme.primaryContainer.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    t.receiptEarns(Money.format(_earnedPaise)),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
+                builder: (context, _) {
+                  final hasTooMany = _drafts.any((d) => d.arrived > d.pendingBefore);
+                  return Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      t.receiptEarns(Money.format(hasTooMany ? 0 : _earnedPaise)),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 16),
               FilledButton(
@@ -283,6 +321,7 @@ class _ReceiptFormPageState extends State<ReceiptFormPage> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -301,13 +340,15 @@ class _LineCardState extends State<_LineCard> {
   @override
   void initState() {
     super.initState();
-    // Show or hide the reason field when repair or waste change.
+    // Re-evaluate overflow and reason visibility when any piece count changes.
+    widget.draft.good.addListener(_changed);
     widget.draft.repair.addListener(_changed);
     widget.draft.waste.addListener(_changed);
   }
 
   @override
   void dispose() {
+    widget.draft.good.removeListener(_changed);
     widget.draft.repair.removeListener(_changed);
     widget.draft.waste.removeListener(_changed);
     super.dispose();
@@ -327,6 +368,8 @@ class _LineCardState extends State<_LineCard> {
     final t = AppLocalizations.of(context);
     final d = widget.draft;
     final scheme = Theme.of(context).colorScheme;
+    final tooMany = d.arrived > d.pendingBefore;
+    final goodSyntaxError = _pieces(d.good.text, t);
 
     return Card(
       child: Padding(
@@ -351,11 +394,16 @@ class _LineCardState extends State<_LineCard> {
                     controller: d.good,
                     keyboardType: TextInputType.number,
                     textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(labelText: t.good),
+                    decoration: InputDecoration(
+                      labelText: t.good,
+                      errorStyle: (tooMany && goodSyntaxError == null)
+                          ? const TextStyle(fontSize: 0, height: 0)
+                          : null,
+                    ),
                     validator: (v) {
                       final bad = _pieces(v, t);
                       if (bad != null) return bad;
-                      return d.arrived > d.pendingBefore ? t.piecesTooMany(d.pendingBefore) : null;
+                      return d.arrived > d.pendingBefore ? '' : null;
                     },
                   ),
                 ),
@@ -381,6 +429,13 @@ class _LineCardState extends State<_LineCard> {
                 ),
               ],
             ),
+            if (tooMany) ...[
+              const SizedBox(height: 8),
+              Text(
+                t.piecesTooMany(d.pendingBefore),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.error),
+              ),
+            ],
             const SizedBox(height: 8),
             Text(
               t.receiptHelp,

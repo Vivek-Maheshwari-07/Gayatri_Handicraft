@@ -7,6 +7,7 @@ import '../../data/lot.dart';
 import '../../data/lot_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/lot_store.dart';
+import '../common/unsaved_changes_guard.dart';
 import 'item_labels.dart';
 
 /// Give raw material to a karigar (new lot) or change an existing lot.
@@ -30,7 +31,13 @@ class _ItemDraft {
     String size = '',
     String qty = '',
     String rate = '',
-  }) : name = TextEditingController(text: name),
+  }) : initCategory = category,
+       initName = name,
+       initVariety = variety,
+       initSize = size,
+       initQty = qty,
+       initRate = rate,
+       name = TextEditingController(text: name),
        variety = TextEditingController(text: variety),
        size = TextEditingController(text: size),
        qty = TextEditingController(text: qty),
@@ -47,6 +54,12 @@ class _ItemDraft {
   );
 
   final int? id;
+  final ItemCategory initCategory;
+  final String initName;
+  final String initVariety;
+  final String initSize;
+  final String initQty;
+  final String initRate;
   ItemCategory category;
   final TextEditingController name;
   final TextEditingController variety;
@@ -54,6 +67,14 @@ class _ItemDraft {
   final TextEditingController qty;
   final TextEditingController rate;
   final FocusNode nameFocus = FocusNode();
+
+  bool get isDirty =>
+      category != initCategory ||
+      name.text != initName ||
+      variety.text != initVariety ||
+      size.text != initSize ||
+      qty.text != initQty ||
+      rate.text != initRate;
 
   void dispose() {
     name.dispose();
@@ -73,11 +94,31 @@ class _LotFormPageState extends State<LotFormPage> {
   final List<_ItemDraft> _items = [];
 
   late DateTime _issueDate;
+  late DateTime _initIssueDate;
   DateTime? _dueDate;
+  DateTime? _initDueDate;
+  String _initBillNo = '';
+  String _initRaw = '';
+  String _initNotes = '';
+  int _initItemCount = 0;
   List<String> _names = const [];
   bool _saving = false;
+  bool _saved = false;
 
   bool get _editing => widget.lot != null;
+
+  bool get _isDirty {
+    if (_saved) return false;
+    if (_billNo.text != _initBillNo ||
+        _raw.text != _initRaw ||
+        _notes.text != _initNotes ||
+        _issueDate != _initIssueDate ||
+        _dueDate != _initDueDate ||
+        _items.length != _initItemCount) {
+      return true;
+    }
+    return _items.any((d) => d.isDirty);
+  }
 
   @override
   void initState() {
@@ -85,19 +126,27 @@ class _LotFormPageState extends State<LotFormPage> {
     final lot = widget.lot;
     if (lot == null) {
       _issueDate = Dates.today();
+      _initIssueDate = _issueDate;
       _addItem();
+      _initItemCount = _items.length;
       _loadNextBillNo();
     } else {
       _billNo.text = lot.billNo;
+      _initBillNo = _billNo.text;
       _issueDate = lot.issueDate;
+      _initIssueDate = _issueDate;
       _dueDate = lot.dueDate;
+      _initDueDate = _dueDate;
       if (lot.rawMaterialPaise > 0) {
         _raw.text = Money.toInput(lot.rawMaterialPaise);
+        _initRaw = _raw.text;
       }
       _notes.text = lot.notes;
+      _initNotes = _notes.text;
       for (final item in lot.items) {
         _attach(_ItemDraft.from(item));
       }
+      _initItemCount = _items.length;
     }
     _loadNames();
     // An old "saved" message must not cover the Save button.
@@ -119,7 +168,10 @@ class _LotFormPageState extends State<LotFormPage> {
 
   Future<void> _loadNextBillNo() async {
     final next = await context.read<LotStore>().nextBillNo(widget.karigarId);
-    if (mounted && _billNo.text.isEmpty) _billNo.text = next;
+    if (mounted && _billNo.text.isEmpty) {
+      _initBillNo = next;
+      _billNo.text = next;
+    }
   }
 
   Future<void> _loadNames() async {
@@ -232,6 +284,7 @@ class _LotFormPageState extends State<LotFormPage> {
       } else {
         await store.create(lot);
       }
+      _saved = true;
       messenger.showSnackBar(SnackBar(content: Text(t.lotSaved)));
       navigator.pop();
     } on LotEditException catch (e) {
@@ -256,12 +309,21 @@ class _LotFormPageState extends State<LotFormPage> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(_editing ? t.editLot : t.newLot)),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
+    return UnsavedChangesGuard(
+      isDirty: () => _isDirty,
+      listenable: Listenable.merge([
+        _billNo,
+        _raw,
+        _notes,
+        for (final d in _items) ...[d.name, d.variety, d.size, d.qty, d.rate],
+      ]),
+      child: Scaffold(
+        appBar: AppBar(title: Text(_editing ? t.editLot : t.newLot)),
+        body: SafeArea(
+          child: Form(
+            key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
               TextFormField(
@@ -353,6 +415,7 @@ class _LotFormPageState extends State<LotFormPage> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

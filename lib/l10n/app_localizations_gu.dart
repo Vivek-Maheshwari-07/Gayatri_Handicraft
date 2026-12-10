@@ -1154,4 +1154,23 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get retry => 'ફરી પ્રયાસ કરો';
+
+  @override
+  String get shopNameLabel => 'દુકાનનું નામ';
+
+  @override
+  String get shopNameRequired => 'દુકાનનું નામ લખો';
+
+  @override
+  String get discardChangesTitle => 'ફેરફારો કાઢી નાખવા?';
+
+  @override
+  String get discardChangesBody =>
+      'તમારા ફેરફારો સાચવ્યા નથી. સાચવ્યા વગર બહાર જવું છે?';
+
+  @override
+  String get keepEditing => 'લખવાનું ચાલુ રાખો';
+
+  @override
+  String get discard => 'કાઢી નાખો';
 }

@@ -1,7 +1,7 @@
 # What is left
 
-State of the working tree when this was written: Phase 12 is complete and green (156 tests, analyzer clean).
-All planned feature phases (1–12) are done; only the remaining checklist items are left.
+State of the working tree when this was written: Phase 13 is complete and green (162 tests, analyzer clean).
+All planned feature phases (1–13) are done; only the remaining checklist items are left.
 
 ---
 

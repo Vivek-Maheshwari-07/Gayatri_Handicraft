@@ -6,6 +6,7 @@ import '../../core/phone.dart';
 import '../../data/helper.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/helper_store.dart';
+import '../common/unsaved_changes_guard.dart';
 
 /// Add a helper, or edit one when [helper] is given. A new rate only counts
 /// for hours entered afterwards.
@@ -25,6 +26,17 @@ class _HelperFormPageState extends State<HelperFormPage> {
   late final TextEditingController _rate;
   late final TextEditingController _notes;
   bool _saving = false;
+  bool _saved = false;
+  late final String _initRate;
+
+  bool get _isDirty {
+    if (_saved) return false;
+    final h = widget.helper;
+    return _name.text != (h?.name ?? '') ||
+        _phone.text != (h?.phone ?? '') ||
+        _rate.text != _initRate ||
+        _notes.text != (h?.notes ?? '');
+  }
 
   @override
   void initState() {
@@ -32,7 +44,8 @@ class _HelperFormPageState extends State<HelperFormPage> {
     final h = widget.helper;
     _name = TextEditingController(text: h?.name ?? '');
     _phone = TextEditingController(text: h?.phone ?? '');
-    _rate = TextEditingController(text: h == null ? '' : Money.toInput(h.ratePerHourPaise));
+    _initRate = h == null ? '' : Money.toInput(h.ratePerHourPaise);
+    _rate = TextEditingController(text: _initRate);
     _notes = TextEditingController(text: h?.notes ?? '');
     // An old "saved" message must not cover the Save button.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -67,6 +80,7 @@ class _HelperFormPageState extends State<HelperFormPage> {
           notes: _notes.text,
         ),
       );
+      _saved = true;
       messenger.showSnackBar(SnackBar(content: Text(t.helperSaved)));
       navigator.pop();
     } catch (_) {
@@ -81,12 +95,16 @@ class _HelperFormPageState extends State<HelperFormPage> {
     final t = AppLocalizations.of(context);
     final editing = widget.helper != null;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(editing ? t.editHelper : t.addHelper)),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
+    return UnsavedChangesGuard(
+      isDirty: () => _isDirty,
+      listenable: Listenable.merge([_name, _phone, _rate, _notes]),
+      child: Scaffold(
+        appBar: AppBar(title: Text(editing ? t.editHelper : t.addHelper)),
+        body: SafeArea(
+          child: Form(
+            key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
               TextFormField(
@@ -138,6 +156,7 @@ class _HelperFormPageState extends State<HelperFormPage> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

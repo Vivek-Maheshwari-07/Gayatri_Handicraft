@@ -50,6 +50,8 @@ class BillRepository {
 
   /// Saves the editable shop details printed on bills and slips.
   Future<void> saveDetails({
+    String? name,
+    String? phone,
     required String gujaratiName,
     required String tagline,
     required String phone2,
@@ -57,6 +59,8 @@ class BillRepository {
     required String address,
   }) async {
     final entries = <String, String>{
+      if (name != null) 'shop_name': name.trim(),
+      if (phone != null) 'shop_phone': phone.trim(),
       'shop_gujarati_name': gujaratiName.trim(),
       'shop_tagline': tagline.trim(),
       'shop_phone_2': phone2.trim(),

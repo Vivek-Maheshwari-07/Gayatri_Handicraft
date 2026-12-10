@@ -5,6 +5,7 @@ import '../../core/phone.dart';
 import '../../data/bill.dart';
 import '../../data/bill_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../common/unsaved_changes_guard.dart';
 
 /// The shop name, phone, tagline, e-mail and address printed on every bill.
 class ShopDetailsPage extends StatefulWidget {
@@ -16,6 +17,8 @@ class ShopDetailsPage extends StatefulWidget {
 
 class _ShopDetailsPageState extends State<ShopDetailsPage> {
   final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
   final _gujaratiName = TextEditingController();
   final _tagline = TextEditingController();
   final _phone2 = TextEditingController();
@@ -23,7 +26,20 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
   final _address = TextEditingController();
   ShopInfo? _shop;
   bool _saving = false;
+  bool _saved = false;
   bool _started = false;
+
+  bool get _isDirty {
+    if (_saved || _shop == null) return false;
+    final s = _shop!;
+    return _name.text != s.name ||
+        _phone.text != s.phone ||
+        _gujaratiName.text != s.gujaratiName ||
+        _tagline.text != s.tagline ||
+        _phone2.text != s.phone2 ||
+        _email.text != s.email ||
+        _address.text != s.address;
+  }
 
   @override
   void initState() {
@@ -42,6 +58,8 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
       if (!mounted) return;
       setState(() {
         _shop = shop;
+        _name.text = shop.name;
+        _phone.text = shop.phone;
         _gujaratiName.text = shop.gujaratiName;
         _tagline.text = shop.tagline;
         _phone2.text = shop.phone2;
@@ -53,6 +71,8 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
 
   @override
   void dispose() {
+    _name.dispose();
+    _phone.dispose();
     _gujaratiName.dispose();
     _tagline.dispose();
     _phone2.dispose();
@@ -70,12 +90,15 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
     setState(() => _saving = true);
     try {
       await repo.saveDetails(
+        name: _name.text,
+        phone: _phone.text,
         gujaratiName: _gujaratiName.text,
         tagline: _tagline.text,
         phone2: _phone2.text,
         email: _email.text,
         address: _address.text,
       );
+      _saved = true;
       messenger.showSnackBar(SnackBar(content: Text(t.shopSaved)));
       navigator.pop();
     } catch (_) {
@@ -99,18 +122,42 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final shop = _shop;
-    return Scaffold(
-      appBar: AppBar(title: Text(t.shopDetails)),
+    return UnsavedChangesGuard(
+      isDirty: () => _isDirty,
+      listenable: Listenable.merge([
+        _name,
+        _phone,
+        _gujaratiName,
+        _tagline,
+        _phone2,
+        _email,
+        _address,
+      ]),
+      child: Scaffold(
+        appBar: AppBar(title: Text(t.shopDetails)),
       body: shop == null
           ? const Center(child: CircularProgressIndicator())
           : Form(
               key: _form,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  Text(shop.name, style: Theme.of(context).textTheme.headlineSmall),
-                  if (shop.phone.isNotEmpty) Text(shop.phone),
-                  const SizedBox(height: 20),
+                  TextFormField(
+                    controller: _name,
+                    textCapitalization: TextCapitalization.words,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? t.shopNameRequired : null,
+                    decoration: InputDecoration(labelText: t.shopNameLabel),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _phone,
+                    keyboardType: TextInputType.phone,
+                    validator: (v) => Phone.isValid(v ?? '') ? null : t.phoneInvalid,
+                    decoration: InputDecoration(labelText: t.fieldPhone),
+                  ),
+                  const SizedBox(height: 12),
                   TextFormField(
                     controller: _gujaratiName,
                     decoration: InputDecoration(labelText: t.shopGujaratiName),
@@ -159,6 +206,7 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
                 ],
               ),
             ),
+      ),
     );
   }
 }

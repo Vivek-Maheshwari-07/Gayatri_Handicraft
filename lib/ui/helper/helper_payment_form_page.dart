@@ -7,6 +7,7 @@ import '../../data/helper.dart';
 import '../../data/ledger.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/helper_store.dart';
+import '../common/unsaved_changes_guard.dart';
 import '../khata/form_parts.dart';
 
 /// Money given to a helper (wages or an advance). Pass [payment] to change or
@@ -26,20 +27,37 @@ class _HelperPaymentFormPageState extends State<HelperPaymentFormPage> {
   final _amount = TextEditingController();
   final _notes = TextEditingController();
   late DateTime _date;
+  late DateTime _initDate;
   late PaymentMode _mode;
+  late PaymentMode _initMode;
+  String _initAmount = '';
+  String _initNotes = '';
   bool _saving = false;
+  bool _saved = false;
 
   bool get _editing => widget.payment != null;
+
+  bool get _isDirty {
+    if (_saved) return false;
+    return _date != _initDate ||
+        _mode != _initMode ||
+        _amount.text != _initAmount ||
+        _notes.text != _initNotes;
+  }
 
   @override
   void initState() {
     super.initState();
     final p = widget.payment;
     _date = p?.date ?? Dates.today();
+    _initDate = _date;
     _mode = p?.mode ?? PaymentMode.cash;
+    _initMode = _mode;
     if (p != null) {
       _amount.text = Money.toInput(p.amountPaise);
       _notes.text = p.notes;
+      _initAmount = _amount.text;
+      _initNotes = _notes.text;
     }
     // An old "saved" message must not cover the Save button.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -73,6 +91,7 @@ class _HelperPaymentFormPageState extends State<HelperPaymentFormPage> {
           notes: _notes.text,
         ),
       );
+      _saved = true;
       messenger.showSnackBar(SnackBar(content: Text(t.helperPaymentSaved)));
       navigator.pop();
     } catch (_) {
@@ -104,22 +123,26 @@ class _HelperPaymentFormPageState extends State<HelperPaymentFormPage> {
     // Balance without this payment (when editing, take its old amount back).
     final baseBalance = current + (widget.payment?.amountPaise ?? 0);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_editing ? t.editPayment : t.addPayment),
-        actions: [
-          if (_editing)
-            IconButton(
-              tooltip: t.delete,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _delete,
-            ),
-        ],
-      ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
+    return UnsavedChangesGuard(
+      isDirty: () => _isDirty,
+      listenable: Listenable.merge([_amount, _notes]),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_editing ? t.editPayment : t.addPayment),
+          actions: [
+            if (_editing)
+              IconButton(
+                tooltip: t.delete,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: _delete,
+              ),
+          ],
+        ),
+        body: SafeArea(
+          child: Form(
+            key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
               TextFormField(
@@ -194,6 +217,7 @@ class _HelperPaymentFormPageState extends State<HelperPaymentFormPage> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

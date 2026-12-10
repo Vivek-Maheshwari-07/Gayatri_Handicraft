@@ -478,5 +478,11 @@
   "onlineBackupErrServer": "Supabase server error. Try again later.",
   "onlineBackupErrUnknown": "Online backup failed. Please try again.",
   "errorGeneric": "Something went wrong. Please try again.",
-  "retry": "Retry"
+  "retry": "Retry",
+  "shopNameLabel": "Shop name",
+  "shopNameRequired": "Enter the shop name",
+  "discardChangesTitle": "Discard changes?",
+  "discardChangesBody": "You have unsaved changes. Leave without saving?",
+  "keepEditing": "Keep editing",
+  "discard": "Discard"
 }

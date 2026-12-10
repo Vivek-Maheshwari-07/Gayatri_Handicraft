@@ -26,7 +26,7 @@ Pieces come back over several days, are paid **per piece**, and advances carry f
 | 8 | Gujarati translation (UI and PDFs) | done |
 | 9 | Supabase online backup | done (tested with mocks; needs real project check by owner) |
 
-156 automated tests pass and `flutter analyze` is clean at the end of Phase 12. Every phase was also
+162 automated tests pass and `flutter analyze` is clean at the end of Phase 13. Every phase was also
 checked by hand on the Android emulator.
 
 ## Features

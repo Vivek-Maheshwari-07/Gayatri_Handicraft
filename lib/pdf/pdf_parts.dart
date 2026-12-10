@@ -72,21 +72,23 @@ pw.Widget pdfPaperHeader(
             align: TextAlign.center,
           ),
         ),
-        pw.SizedBox(height: 3),
-        pw.Center(
-          child: pw.Container(
-            color: pdfBrand,
-            padding: const pw.EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-            child: cache.text(
-              shop.displayGujaratiName,
-              fontSize: 15,
-              bold: true,
-              color: PdfColors.white,
-              maxWidth: 330,
-              align: TextAlign.center,
+        if (shop.gujaratiName.trim().isNotEmpty) ...[
+          pw.SizedBox(height: 3),
+          pw.Center(
+            child: pw.Container(
+              color: pdfBrand,
+              padding: const pw.EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+              child: cache.text(
+                shop.gujaratiName.trim(),
+                fontSize: 15,
+                bold: true,
+                color: PdfColors.white,
+                maxWidth: 330,
+                align: TextAlign.center,
+              ),
             ),
           ),
-        ),
+        ],
         if (shop.tagline.isNotEmpty) ...[
           pw.SizedBox(height: 4),
           pw.Center(

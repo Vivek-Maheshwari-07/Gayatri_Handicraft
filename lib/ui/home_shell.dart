@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/dates.dart';
+import '../data/bill.dart';
+import '../data/bill_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../state/backup_store.dart';
 import '../state/locale_store.dart';
@@ -29,11 +31,11 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
 
-    const pages = <Widget>[
-      OverviewPage(),
-      KarigarListPage(),
-      HelperListPage(),
-      _MorePage(),
+    final pages = <Widget>[
+      const OverviewPage(),
+      const KarigarListPage(),
+      const HelperListPage(),
+      _MorePage(active: _index == 3),
     ];
 
     return Scaffold(
@@ -67,8 +69,40 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-class _MorePage extends StatelessWidget {
-  const _MorePage();
+class _MorePage extends StatefulWidget {
+  const _MorePage({required this.active});
+
+  final bool active;
+
+  @override
+  State<_MorePage> createState() => _MorePageState();
+}
+
+class _MorePageState extends State<_MorePage> {
+  ShopInfo? _shop;
+  bool _loadedOnce = false;
+
+  @override
+  void didUpdateWidget(covariant _MorePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active && !oldWidget.active) {
+      _loadShop();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_loadedOnce && widget.active) {
+      _loadedOnce = true;
+      _loadShop();
+    }
+  }
+
+  Future<void> _loadShop() async {
+    final shop = await context.read<BillRepository>().shop();
+    if (mounted) setState(() => _shop = shop);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +111,9 @@ class _MorePage extends StatelessWidget {
     final lastOnline = context.watch<OnlineBackupStore>().lastOnline;
     final localeStore = context.watch<LocaleStore>();
     final isGu = localeStore.locale.languageCode == 'gu';
+    final shopName = _shop?.name ?? t.shopName;
+    final shopPhone = _shop?.phone ?? t.shopPhone;
+    final shopSubtitle = shopPhone.isEmpty ? shopName : '$shopName • $shopPhone';
     return Scaffold(
       appBar: AppBar(title: Text(t.moreTitle)),
       body: ListView(
@@ -86,11 +123,13 @@ class _MorePage extends StatelessWidget {
             child: ListTile(
               leading: const Icon(Icons.storefront_outlined),
               title: Text(t.shopDetails),
-              subtitle: Text('${t.shopName} • ${t.shopPhone}'),
+              subtitle: Text(shopSubtitle),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const ShopDetailsPage()),
-              ),
+              onTap: () => Navigator.of(context)
+                  .push(
+                    MaterialPageRoute<void>(builder: (_) => const ShopDetailsPage()),
+                  )
+                  .then((_) => _loadShop()),
             ),
           ),
           const SizedBox(height: 8),

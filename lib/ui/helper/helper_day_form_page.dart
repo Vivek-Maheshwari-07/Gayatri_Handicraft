@@ -7,6 +7,7 @@ import '../../core/money.dart';
 import '../../data/helper.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/helper_store.dart';
+import '../common/unsaved_changes_guard.dart';
 import '../khata/form_parts.dart';
 
 /// Hours of one helper on one day. A helper has one entry per day, so choosing
@@ -28,42 +29,65 @@ class _HelperDayFormPageState extends State<HelperDayFormPage> {
   final _rate = TextEditingController();
   final _notes = TextEditingController();
   late DateTime _date;
+  late DateTime _initDate;
+  String _initHours = '';
+  String _initOvertime = '';
+  String _initRate = '';
+  String _initNotes = '';
   int? _existingId;
   bool _saving = false;
+  bool _saved = false;
 
   bool get _editing => _existingId != null;
+
+  bool get _isDirty {
+    if (_saved) return false;
+    return _date != _initDate ||
+        _hours.text != _initHours ||
+        _overtime.text != _initOvertime ||
+        _rate.text != _initRate ||
+        _notes.text != _initNotes;
+  }
 
   @override
   void initState() {
     super.initState();
     final d = widget.day;
     _date = d?.date ?? Dates.today();
+    _initDate = _date;
     _rate.text = Money.toInput(d?.ratePaise ?? widget.helper.ratePerHourPaise);
+    _initRate = _rate.text;
     if (d != null) _fill(d);
     // An old "saved" message must not cover the Save button.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).clearSnackBars();
-      if (d == null) _checkExisting();
+      if (d == null) _checkExisting(updateInitial: true);
     });
   }
 
-  void _fill(HelperDay d) {
+  void _fill(HelperDay d, {bool updateInitial = true}) {
     _existingId = d.id;
     _hours.text = d.hours == 0 ? '' : Hours.format(d.hours);
     _overtime.text = d.overtimeHours == 0 ? '' : Hours.format(d.overtimeHours);
     _rate.text = Money.toInput(d.ratePaise);
     _notes.text = d.notes;
+    if (updateInitial) {
+      _initHours = _hours.text;
+      _initOvertime = _overtime.text;
+      _initRate = _rate.text;
+      _initNotes = _notes.text;
+    }
   }
 
   /// If the chosen day already has hours, show them so she can change them.
-  Future<void> _checkExisting() async {
+  Future<void> _checkExisting({bool updateInitial = false}) async {
     final store = context.read<HelperStore>();
     final found = await store.dayOn(widget.helper.id!, _date);
     if (!mounted) return;
     setState(() {
       if (found != null) {
-        _fill(found);
+        _fill(found, updateInitial: updateInitial);
       } else {
         _existingId = null;
       }
@@ -116,6 +140,7 @@ class _HelperDayFormPageState extends State<HelperDayFormPage> {
     setState(() => _saving = true);
     try {
       await store.saveDay(draft);
+      _saved = true;
       messenger.showSnackBar(SnackBar(content: Text(t.hoursSaved)));
       navigator.pop();
     } catch (_) {
@@ -144,22 +169,26 @@ class _HelperDayFormPageState extends State<HelperDayFormPage> {
     final t = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_editing ? t.editHours : t.addHours),
-        actions: [
-          if (_editing)
-            IconButton(
-              tooltip: t.delete,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _delete,
-            ),
-        ],
-      ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
+    return UnsavedChangesGuard(
+      isDirty: () => _isDirty,
+      listenable: Listenable.merge([_hours, _overtime, _rate, _notes]),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_editing ? t.editHours : t.addHours),
+          actions: [
+            if (_editing)
+              IconButton(
+                tooltip: t.delete,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: _delete,
+              ),
+          ],
+        ),
+        body: SafeArea(
+          child: Form(
+            key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
               Text(widget.helper.name, style: Theme.of(context).textTheme.titleLarge),
@@ -247,6 +276,7 @@ class _HelperDayFormPageState extends State<HelperDayFormPage> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

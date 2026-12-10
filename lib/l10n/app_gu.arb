@@ -357,5 +357,11 @@
   "onlineBackupErrServer": "Supabase સર્વર ભૂલ. થોડી વાર પછી ફરી પ્રયાસ કરો.",
   "onlineBackupErrUnknown": "ઓનલાઇન બેકઅપ નિષ્ફળ ગયું. ફરી પ્રયાસ કરો.",
   "errorGeneric": "કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.",
-  "retry": "ફરી પ્રયાસ કરો"
+  "retry": "ફરી પ્રયાસ કરો",
+  "shopNameLabel": "દુકાનનું નામ",
+  "shopNameRequired": "દુકાનનું નામ લખો",
+  "discardChangesTitle": "ફેરફારો કાઢી નાખવા?",
+  "discardChangesBody": "તમારા ફેરફારો સાચવ્યા નથી. સાચવ્યા વગર બહાર જવું છે?",
+  "keepEditing": "લખવાનું ચાલુ રાખો",
+  "discard": "કાઢી નાખો"
 }

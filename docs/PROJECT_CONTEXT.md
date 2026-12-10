@@ -73,6 +73,7 @@ Payments and advances any time. Slip for a **date range**.
 | 10 | Paper-bill A5 PDF layout (indigo frame, 13-row grid, red bill no., signature box) + ShopDetails fields | emulator + photo check, 152 tests |
 | 11 | Android launcher name (`Gayatri Handicraft`), adaptive/monochrome indigo+saffron `GH` icon, `assets/logo.png` | emulator (drawer + recents), 155 tests |
 | 12 | Release signing via `android/key.properties` + R8 minify/shrink + release APK | `apksigner`, `aapt`, emulator (EN/GU), 156 tests |
+| 13 | UI polish fixes: receive overflow error, editable shop name/phone, live validation, unsaved-changes guard, PDF header dedup | emulator (EN/GU + 720x1280/1.3x), 162 tests |
 
 ## 4. Money and data rules (code must keep these)
 

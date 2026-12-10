@@ -5,6 +5,7 @@ import '../../core/phone.dart';
 import '../../data/karigar.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/karigar_store.dart';
+import '../common/unsaved_changes_guard.dart';
 
 /// Add a new karigar, or edit an existing one when [karigar] is given.
 class KarigarFormPage extends StatefulWidget {
@@ -23,6 +24,16 @@ class _KarigarFormPageState extends State<KarigarFormPage> {
   late final TextEditingController _area;
   late final TextEditingController _notes;
   bool _saving = false;
+  bool _saved = false;
+
+  bool get _isDirty {
+    if (_saved) return false;
+    final k = widget.karigar;
+    return _name.text != (k?.name ?? '') ||
+        _phone.text != (k?.phone ?? '') ||
+        _area.text != (k?.area ?? '') ||
+        _notes.text != (k?.notes ?? '');
+  }
 
   @override
   void initState() {
@@ -65,6 +76,7 @@ class _KarigarFormPageState extends State<KarigarFormPage> {
           notes: _notes.text,
         ),
       );
+      _saved = true;
       messenger.showSnackBar(SnackBar(content: Text(t.karigarSaved)));
       navigator.pop();
     } catch (_) {
@@ -79,12 +91,16 @@ class _KarigarFormPageState extends State<KarigarFormPage> {
     final t = AppLocalizations.of(context);
     final editing = widget.karigar != null;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(editing ? t.editKarigar : t.addKarigar)),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
+    return UnsavedChangesGuard(
+      isDirty: () => _isDirty,
+      listenable: Listenable.merge([_name, _phone, _area, _notes]),
+      child: Scaffold(
+        appBar: AppBar(title: Text(editing ? t.editKarigar : t.addKarigar)),
+        body: SafeArea(
+          child: Form(
+            key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
               TextFormField(
@@ -134,6 +150,7 @@ class _KarigarFormPageState extends State<KarigarFormPage> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
