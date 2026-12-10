@@ -131,7 +131,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cannotDeleteHasRecords =>
-      'This karigar has lots or payments, so it cannot be deleted. Mark her inactive instead.';
+      'This karigar has lots or payments, so it cannot be deleted. Mark the karigar inactive instead.';
 
   @override
   String get karigarSaved => 'Karigar saved';
@@ -171,11 +171,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String ledgerForBill(String billNo) {
     return 'for bill $billNo';
-  }
-
-  @override
-  String ledgerBalance(String balance) {
-    return 'Balance: $balance';
   }
 
   @override
@@ -245,10 +240,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adjustmentHelpPenalty =>
-      'A penalty is deducted from what you owe her.';
+      'A penalty is deducted from what you owe.';
 
   @override
-  String get adjustmentHelpBonus => 'A bonus is added to what you owe her.';
+  String get adjustmentHelpBonus => 'A bonus is added to what you owe.';
 
   @override
   String get adjustmentReason => 'Reason';
@@ -385,9 +380,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeIt => 'Change it';
 
   @override
-  String get atLeastOneItem => 'Add at least one item';
-
-  @override
   String get lotSaved => 'Lot saved';
 
   @override
@@ -437,11 +429,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get earnedSoFar => 'Earned so far';
-
-  @override
-  String rawMaterialLine(String amount) {
-    return 'Raw material $amount';
-  }
 
   @override
   String get given => 'Given';
@@ -561,10 +548,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpersTitle => 'Helpers';
 
   @override
-  String get helpersComingSoon =>
-      'Helper hours and payments will be added in a later step.';
-
-  @override
   String get moreTitle => 'More';
 
   @override
@@ -574,7 +557,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopPhone => '6352077465';
 
   @override
-  String get moreComingSoon => 'Language settings will be added later.';
+  String get languageTitle => 'Language';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageGujarati => 'ગુજરાતી';
 
   @override
   String get billDocBill => 'BILL';
@@ -800,12 +789,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get slipPayments => 'Payments and advances';
-
-  @override
-  String get slipEarnedHours => 'Earned';
-
-  @override
-  String get slipHelperNone => 'Nothing in these dates.';
 
   @override
   String get statHelpersToPay => 'To pay helpers';

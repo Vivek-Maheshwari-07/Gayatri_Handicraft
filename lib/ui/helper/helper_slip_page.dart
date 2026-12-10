@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/money.dart';
 import '../../data/helper.dart';
 import '../../data/helper_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../../pdf/helper_slip_labels_l10n.dart';
 import '../../pdf/helper_slip_pdf.dart';
 
 /// A helper's slip for a date range as a PDF that can be shared or printed.
@@ -37,35 +37,7 @@ class _HelperSlipPageState extends State<HelperSlipPage> {
 
   Future<void> _build() async {
     final repo = context.read<HelperRepository>();
-    final t = AppLocalizations.of(context);
-    final labels = HelperSlipLabels(
-      title: t.slipHelperDoc,
-      helper: t.helperSlipTitle,
-      phone: t.billPhone,
-      period: t.slipPeriod,
-      daysSection: t.slipDays,
-      paymentsSection: t.slipPayments,
-      date: t.billColDate,
-      hours: t.slipColHours,
-      overtime: t.slipColOvertime,
-      totalHours: t.slipColTotalHours,
-      rate: t.billColRate,
-      amount: t.billColAmount,
-      payment: t.ledgerPayment,
-      upi: t.modeUpi,
-      reason: t.fieldNotes,
-      total: t.billTotal,
-      previousBalance: t.billPrevious,
-      earned: t.statEarned,
-      paid: t.statPaid,
-      balanceNow: t.billBalanceNow,
-      balanceText: (paise) {
-        if (paise > 0) return t.balanceToPay(Money.format(paise));
-        if (paise < 0) return t.balanceAdvance(Money.format(-paise));
-        return t.balanceSettled;
-      },
-      preparedText: t.billPrepared,
-    );
+    final labels = helperSlipLabelsFrom(AppLocalizations.of(context));
     try {
       final data = await repo.slip(widget.helperId, widget.from, widget.to);
       if (data == null) throw StateError('No helper');

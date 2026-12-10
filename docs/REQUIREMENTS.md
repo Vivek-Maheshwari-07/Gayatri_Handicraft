@@ -80,7 +80,7 @@ helper balance       = helper earned - helper payments
 5. Bill PDF with shop details and logo - **done**
 6. Helpers: hours, payments, slips - **done**
 7. Home dashboard, reports, backup and restore - **done**
-8. Gujarati translation - **next** (font downloaded, translations not written)
+8. Gujarati translation - **done**
 9. Supabase online backup - **after 8** (needs a Supabase project)
 
 ## Still needed from the owner
@@ -122,3 +122,11 @@ helper balance       = helper earned - helper payments
 - Restore: choose a file, the app checks it and shows its date and counts, then replaces everything after a confirmation.
   It runs in one transaction, so a bad file changes nothing. Files from a newer app version are refused.
 - Android build: `kotlin.incremental=false` in android/gradle.properties (plugins on C:, project on D:).
+
+## Phase 8 notes (Gujarati)
+- Language setting (`en` / `gu`, default `en`) is stored in `settings` under key `language` via `SettingsRepository` and `LocaleStore`, loaded before `runApp` so the choice survives restarts.
+- `BackupService` excludes both `last_backup` and `language` on export and restore (and ignores `language` rows inside a backup file), so restoring never switches the phone's language.
+- `More → Language` opens a dialog showing `English` and `ગુજરાતી` in their own scripts.
+- All UI strings, date pickers, and dialog buttons use `app_en.arb` and `app_gu.arb`; digits stay Latin (0-9) and amounts keep `₹`. `Dates.display` formats dates in the active locale while `Dates.toDb/fromDb` remain `yyyy-MM-dd`.
+- Theme uses `fontFamilyFallback: ['NotoSansGujarati']` with `NotoSansGujarati` Regular/Bold declared in `pubspec.yaml`.
+- PDFs (lot bill, day slip, helper slip): strings containing Gujarati (U+0A80–U+0AFF) are shaped by Flutter's `TextPainter` (HarfBuzz) with `NotoSansGujarati` + `Roboto` fallback and embedded as 3x-density PNGs via a two-pass `ShapedTextCache` in `lib/pdf/shaped_text.dart`, while pure Latin/number strings stay selectable PDF text.

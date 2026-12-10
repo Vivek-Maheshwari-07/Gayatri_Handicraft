@@ -7,6 +7,7 @@ import '../core/dates.dart';
 import '../core/money.dart';
 import '../data/bill.dart';
 import 'pdf_parts.dart';
+import 'shaped_text.dart';
 
 /// All words printed on a bill. Filled from the app's translations so the bill
 /// follows the app language.
@@ -149,271 +150,232 @@ Future<Uint8List> buildBillPdf(
   required Uint8List bold,
   Uint8List? logo,
 }) async {
-  final doc = pw.Document(
-    title: data.fileName,
-    author: data.shop.name,
-    theme: pw.ThemeData.withFont(
-      base: pw.Font.ttf(ByteData.sublistView(regular)),
-      bold: pw.Font.ttf(ByteData.sublistView(bold)),
-    ),
-  );
+  final baseFont = pw.Font.ttf(ByteData.sublistView(regular));
+  final boldFont = pw.Font.ttf(ByteData.sublistView(bold));
   final logoImage = logo == null ? null : pw.MemoryImage(logo);
 
-  pw.Widget header() {
-    final isLot = data.kind == BillKind.lot;
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.Row(
-          crossAxisAlignment: pw.CrossAxisAlignment.center,
-          children: [
-            if (logoImage != null) ...[
-              pw.SizedBox(width: 56, height: 56, child: pw.Image(logoImage)),
-              pw.SizedBox(width: 12),
-            ],
-            pw.Expanded(
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text(
-                    data.shop.name,
-                    style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold, color: pdfMaroon),
-                  ),
-                  if (data.shop.address.isNotEmpty)
-                    pw.Text(data.shop.address, style: const pw.TextStyle(fontSize: 10)),
-                  if (data.shop.phone.isNotEmpty)
-                    pw.Text('${l.phone}: ${data.shop.phone}', style: const pw.TextStyle(fontSize: 10)),
-                ],
-              ),
-            ),
-            pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.end,
-              children: [
-                pw.Text(
-                  isLot ? l.billTitle : l.slipTitle,
-                  style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
-                ),
-                if (isLot)
-                  pw.Text(
-                    '${l.billNo} ${data.billNo}',
-                    style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: pdfMaroon),
-                  )
-                else
-                  pw.Text(Dates.display(data.day!), style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: pdfMaroon)),
-              ],
-            ),
-          ],
-        ),
-        pw.SizedBox(height: 8),
-        pw.Divider(color: pdfMaroon, thickness: 1.5),
-        pw.SizedBox(height: 4),
-        pw.Row(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.Expanded(
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text(l.karigar, style: const pw.TextStyle(fontSize: 9, color: pdfGrey)),
-                  pw.Text(data.karigarName, style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
-                  if (data.karigarArea.isNotEmpty)
-                    pw.Text(data.karigarArea, style: const pw.TextStyle(fontSize: 10)),
-                  if (data.karigarPhone.isNotEmpty)
-                    pw.Text('${l.phone}: ${data.karigarPhone}', style: const pw.TextStyle(fontSize: 10)),
-                ],
-              ),
-            ),
-            if (isLot)
-              pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.end,
-                children: [
-                  pdfKeyValue('${l.dateGiven}: ', Dates.display(data.issueDate!)),
-                  if (data.dueDate != null) pdfKeyValue('${l.dueDate}: ', Dates.display(data.dueDate!)),
-                  if (data.rawMaterialPaise > 0) pdfKeyValue('${l.rawMaterial}: ', Money.format(data.rawMaterialPaise)),
-                ],
-              ),
-          ],
-        ),
-        pw.SizedBox(height: 12),
-      ],
+  pw.Document buildDoc(ShapedTextCache cache) {
+    final doc = pw.Document(
+      title: data.fileName,
+      author: data.shop.name,
+      theme: pw.ThemeData.withFont(base: baseFont, bold: boldFont),
     );
-  }
 
-  const right = pw.Alignment.centerRight;
-  const left = pw.Alignment.centerLeft;
-
-  final widgets = <pw.Widget>[];
-
-  // Items given (lot bill only).
-  if (data.kind == BillKind.lot && data.items.isNotEmpty) {
-    final given = data.items.fold(0, (s, i) => s + i.qtyIssued);
-    final good = data.items.fold(0, (s, i) => s + i.good);
-    final repair = data.items.fold(0, (s, i) => s + i.repair);
-    final waste = data.items.fold(0, (s, i) => s + i.waste);
-    final pending = data.items.fold(0, (s, i) => s + i.pending);
-    widgets.add(pdfSection(l.itemsSection));
-    widgets.add(
-      pdfTable(
-        headers: [l.item, l.given, l.rate, l.good, l.repair, l.waste, l.pending, l.amount],
-        rows: [
-          for (final i in data.items)
-            [
-              i.title,
-              '${i.qtyIssued}',
-              Money.format(i.ratePaise),
-              '${i.good}',
-              '${i.repair}',
-              '${i.waste}',
-              '${i.pending}',
-              Money.format(i.earnedPaise),
-            ],
-        ],
-        footer: [
-          l.total,
-          '$given',
-          '',
-          '$good',
-          '$repair',
-          '$waste',
-          '$pending',
-          Money.format(data.items.fold(0, (s, i) => s + i.earnedPaise)),
-        ],
-        align: {0: left, 1: right, 2: right, 3: right, 4: right, 5: right, 6: right, 7: right},
-        widths: {0: const pw.FlexColumnWidth(3.2)},
-      ),
-    );
-  }
-
-  // Pieces received.
-  final receiptRows = <List<String>>[];
-  for (final r in data.receipts) {
-    for (final line in r.lines) {
-      final isDay = data.kind == BillKind.day;
-      receiptRows.add([
-        Dates.display(r.date),
-        if (isDay) r.billNo,
-        line.title,
-        '${line.good}',
-        '${line.repair}',
-        '${line.waste}',
-        line.reason,
-        Money.format(line.earnedPaise),
-      ]);
-    }
-  }
-  if (receiptRows.isNotEmpty) {
-    final isDay = data.kind == BillKind.day;
-    widgets.add(pdfSection(l.receivedSection));
-    widgets.add(
-      pdfTable(
-        headers: [
-          l.date,
-          if (isDay) l.bill,
-          l.item,
-          l.good,
-          l.repair,
-          l.waste,
-          l.reason,
-          l.amount,
-        ],
-        rows: receiptRows,
-        align: {
-          0: left,
-          1: left,
-          if (isDay) 2: left,
-          (isDay ? 3 : 2): right,
-          (isDay ? 4 : 3): right,
-          (isDay ? 5 : 4): right,
-          (isDay ? 6 : 5): left,
-          (isDay ? 7 : 6): right,
-        },
-        widths: {(isDay ? 2 : 1): const pw.FlexColumnWidth(2.4), (isDay ? 6 : 5): const pw.FlexColumnWidth(2)},
-      ),
-    );
-  }
-
-  // Payments, penalties, bonuses.
-  if (data.moneyRows.isNotEmpty) {
-    String type(BillMoneyRow m) => switch (m.kind) {
-      BillMoneyKind.payment => m.upi ? '${l.payment} • ${l.upi}' : l.payment,
-      BillMoneyKind.penalty => l.penalty,
-      BillMoneyKind.bonus => l.bonus,
-    };
-    String note(BillMoneyRow m) {
-      final parts = [
-        if (data.kind == BillKind.day && m.billNo != null) l.forBillText(m.billNo!),
-        if (m.text.isNotEmpty) m.text,
-      ];
-      return parts.join(' • ');
-    }
-
-    widgets.add(pdfSection(l.moneySection));
-    widgets.add(
-      pdfTable(
-        headers: [l.date, '', l.reason, l.amount],
-        rows: [
-          for (final m in data.moneyRows)
-            [Dates.display(m.date), type(m), note(m), pdfSignedMoney(m.signedPaise)],
-        ],
-        align: {0: left, 1: left, 2: left, 3: right},
-        widths: {2: const pw.FlexColumnWidth(2.5)},
-      ),
-    );
-  }
-
-  // Money summary.
-  widgets.add(pw.SizedBox(height: 14));
-  widgets.add(
-    pw.Align(
-      alignment: pw.Alignment.centerRight,
-      child: pw.Container(
-        width: 270,
-        padding: const pw.EdgeInsets.all(10),
-        decoration: pw.BoxDecoration(
-          color: pdfLight,
-          border: pw.Border.all(color: pdfLine),
-          borderRadius: pw.BorderRadius.circular(6),
-        ),
-        child: pw.Column(
-          children: [
-            pdfSumRow(l.previousBalance, l.balanceText(data.previousBalancePaise)),
-            pdfSumRow(l.earned, pdfSignedMoney(data.earnedPaise)),
-            if (data.adjustmentPaise != 0) pdfSumRow(l.adjustments, pdfSignedMoney(data.adjustmentPaise)),
-            pdfSumRow(l.paid, data.paidPaise == 0 ? Money.format(0) : pdfSignedMoney(-data.paidPaise)),
-            pw.Divider(color: pdfMaroon, height: 10),
-            pdfSumRow(l.balanceNow, l.balanceText(data.balancePaise), strong: true),
-          ],
-        ),
-      ),
-    ),
-  );
-
-  if (data.notes.trim().isNotEmpty) {
-    widgets.add(pdfSection(l.notes));
-    widgets.add(pw.Text(data.notes.trim(), style: const pw.TextStyle(fontSize: 10)));
-  }
-
-  doc.addPage(
-    pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(32),
-      header: (context) => context.pageNumber == 1 ? header() : pw.SizedBox(),
-      footer: (context) => pw.Row(
-        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+    pw.Widget header() {
+      final isLot = data.kind == BillKind.lot;
+      return pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Text(
-            l.preparedText(Dates.display(data.generatedOn)),
-            style: const pw.TextStyle(fontSize: 8, color: pdfGrey),
+          pdfShopHeader(
+            cache,
+            data.shop,
+            l.phone,
+            logo: logoImage,
+            rightSide: [
+              cache.text(isLot ? l.billTitle : l.slipTitle, fontSize: 16, bold: true),
+              if (isLot)
+                cache.text('${l.billNo} ${data.billNo}', fontSize: 13, bold: true, color: pdfMaroon)
+              else
+                cache.text(Dates.display(data.day!), fontSize: 13, bold: true, color: pdfMaroon),
+            ],
           ),
-          pw.Text(
-            '${context.pageNumber} / ${context.pagesCount}',
-            style: const pw.TextStyle(fontSize: 8, color: pdfGrey),
+          pw.SizedBox(height: 8),
+          pw.Divider(color: pdfMaroon, thickness: 1.5),
+          pw.SizedBox(height: 4),
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Expanded(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    cache.text(l.karigar, fontSize: 9, color: pdfGrey),
+                    cache.text(data.karigarName, fontSize: 14, bold: true, maxWidth: 280),
+                    if (data.karigarArea.isNotEmpty)
+                      cache.text(data.karigarArea, fontSize: 10, maxWidth: 280),
+                    if (data.karigarPhone.isNotEmpty)
+                      cache.text('${l.phone}: ${data.karigarPhone}', fontSize: 10, maxWidth: 280),
+                  ],
+                ),
+              ),
+              if (isLot)
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.end,
+                  children: [
+                    pdfKeyValue(cache, '${l.dateGiven}: ', Dates.display(data.issueDate!)),
+                    if (data.dueDate != null) pdfKeyValue(cache, '${l.dueDate}: ', Dates.display(data.dueDate!)),
+                    if (data.rawMaterialPaise > 0)
+                      pdfKeyValue(cache, '${l.rawMaterial}: ', Money.format(data.rawMaterialPaise)),
+                  ],
+                ),
+            ],
           ),
+          pw.SizedBox(height: 12),
         ],
-      ),
-      build: (context) => widgets,
-    ),
-  );
+      );
+    }
 
-  return doc.save();
+    const right = pw.Alignment.centerRight;
+    const left = pw.Alignment.centerLeft;
+
+    final widgets = <pw.Widget>[];
+
+    // Items given (lot bill only).
+    if (data.kind == BillKind.lot && data.items.isNotEmpty) {
+      final given = data.items.fold(0, (s, i) => s + i.qtyIssued);
+      final good = data.items.fold(0, (s, i) => s + i.good);
+      final repair = data.items.fold(0, (s, i) => s + i.repair);
+      final waste = data.items.fold(0, (s, i) => s + i.waste);
+      final pending = data.items.fold(0, (s, i) => s + i.pending);
+      widgets.add(pdfSection(cache, l.itemsSection));
+      widgets.add(
+        pdfTable(
+          cache,
+          headers: [l.item, l.given, l.rate, l.good, l.repair, l.waste, l.pending, l.amount],
+          rows: [
+            for (final i in data.items)
+              [
+                i.title,
+                '${i.qtyIssued}',
+                Money.format(i.ratePaise),
+                '${i.good}',
+                '${i.repair}',
+                '${i.waste}',
+                '${i.pending}',
+                Money.format(i.earnedPaise),
+              ],
+          ],
+          footer: [
+            l.total,
+            '$given',
+            '',
+            '$good',
+            '$repair',
+            '$waste',
+            '$pending',
+            Money.format(data.items.fold(0, (s, i) => s + i.earnedPaise)),
+          ],
+          align: {0: left, 1: right, 2: right, 3: right, 4: right, 5: right, 6: right, 7: right},
+          widths: {0: const pw.FlexColumnWidth(3.2)},
+          maxWidths: const {0: 150},
+        ),
+      );
+    }
+
+    // Pieces received.
+    final receiptRows = <List<String>>[];
+    for (final r in data.receipts) {
+      for (final line in r.lines) {
+        final isDay = data.kind == BillKind.day;
+        receiptRows.add([
+          Dates.display(r.date),
+          if (isDay) r.billNo,
+          line.title,
+          '${line.good}',
+          '${line.repair}',
+          '${line.waste}',
+          line.reason,
+          Money.format(line.earnedPaise),
+        ]);
+      }
+    }
+    if (receiptRows.isNotEmpty) {
+      final isDay = data.kind == BillKind.day;
+      widgets.add(pdfSection(cache, l.receivedSection));
+      widgets.add(
+        pdfTable(
+          cache,
+          headers: [
+            l.date,
+            if (isDay) l.bill,
+            l.item,
+            l.good,
+            l.repair,
+            l.waste,
+            l.reason,
+            l.amount,
+          ],
+          rows: receiptRows,
+          align: {
+            0: left,
+            1: left,
+            if (isDay) 2: left,
+            (isDay ? 3 : 2): right,
+            (isDay ? 4 : 3): right,
+            (isDay ? 5 : 4): right,
+            (isDay ? 6 : 5): left,
+            (isDay ? 7 : 6): right,
+          },
+          widths: {(isDay ? 2 : 1): const pw.FlexColumnWidth(2.4), (isDay ? 6 : 5): const pw.FlexColumnWidth(2)},
+          maxWidths: {(isDay ? 2 : 1): 120, (isDay ? 6 : 5): 110},
+        ),
+      );
+    }
+
+    // Payments, penalties, bonuses.
+    if (data.moneyRows.isNotEmpty) {
+      String type(BillMoneyRow m) => switch (m.kind) {
+        BillMoneyKind.payment => m.upi ? '${l.payment} • ${l.upi}' : l.payment,
+        BillMoneyKind.penalty => l.penalty,
+        BillMoneyKind.bonus => l.bonus,
+      };
+      String note(BillMoneyRow m) {
+        final parts = [
+          if (data.kind == BillKind.day && m.billNo != null) l.forBillText(m.billNo!),
+          if (m.text.isNotEmpty) m.text,
+        ];
+        return parts.join(' • ');
+      }
+
+      widgets.add(pdfSection(cache, l.moneySection));
+      widgets.add(
+        pdfTable(
+          cache,
+          headers: [l.date, '', l.reason, l.amount],
+          rows: [
+            for (final m in data.moneyRows)
+              [Dates.display(m.date), type(m), note(m), pdfSignedMoney(m.signedPaise)],
+          ],
+          align: {0: left, 1: left, 2: left, 3: right},
+          widths: {2: const pw.FlexColumnWidth(2.5)},
+          maxWidths: const {1: 90, 2: 200},
+        ),
+      );
+    }
+
+    // Money summary.
+    widgets.add(pw.SizedBox(height: 14));
+    widgets.add(
+      pdfSummaryBox([
+        pdfSumRow(cache, l.previousBalance, l.balanceText(data.previousBalancePaise)),
+        pdfSumRow(cache, l.earned, pdfSignedMoney(data.earnedPaise)),
+        if (data.adjustmentPaise != 0) pdfSumRow(cache, l.adjustments, pdfSignedMoney(data.adjustmentPaise)),
+        pdfSumRow(cache, l.paid, data.paidPaise == 0 ? Money.format(0) : pdfSignedMoney(-data.paidPaise)),
+        pw.Divider(color: pdfMaroon, height: 10),
+        pdfSumRow(cache, l.balanceNow, l.balanceText(data.balancePaise), strong: true),
+      ]),
+    );
+
+    if (data.notes.trim().isNotEmpty) {
+      widgets.add(pdfSection(cache, l.notes));
+      widgets.add(cache.text(data.notes.trim(), fontSize: 10, maxWidth: 520));
+    }
+
+    doc.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(32),
+        header: (context) => context.pageNumber == 1 ? header() : pw.SizedBox(),
+        footer: (context) => pdfFooter(cache, context, l.preparedText(Dates.display(data.generatedOn))),
+        build: (context) => widgets,
+      ),
+    );
+    return doc;
+  }
+
+  final cache = ShapedTextCache();
+  final pass1 = await buildDoc(cache).save();
+  if (!cache.hasPending) return pass1;
+  await cache.renderPending();
+  return buildDoc(cache).save();
 }

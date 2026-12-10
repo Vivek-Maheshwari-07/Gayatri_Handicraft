@@ -6,6 +6,7 @@ import 'package:purse_manager/data/backup_files.dart';
 import 'package:purse_manager/data/backup_service.dart';
 import 'package:purse_manager/data/helper_repository.dart';
 import 'package:purse_manager/data/report_repository.dart';
+import 'package:purse_manager/data/settings_repository.dart';
 import 'package:purse_manager/state/backup_store.dart';
 import 'package:purse_manager/data/karigar.dart';
 import 'package:purse_manager/data/karigar_repository.dart';
@@ -18,6 +19,7 @@ import 'package:purse_manager/main.dart';
 import 'package:purse_manager/state/helper_store.dart';
 import 'package:purse_manager/state/karigar_store.dart';
 import 'package:purse_manager/state/ledger_store.dart';
+import 'package:purse_manager/state/locale_store.dart';
 import 'package:purse_manager/state/lot_store.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -77,6 +79,7 @@ void main() {
         helperRepository: HelperRepository(db),
         reportRepository: ReportRepository(db),
         backupStore: BackupStore(BackupService(db), FakeBackupFiles()),
+        localeStore: LocaleStore(SettingsRepository(db)),
       ),
     );
     await tester.pumpAndSettle();
@@ -236,6 +239,7 @@ void main() {
         helperRepository: HelperRepository(db),
         reportRepository: ReportRepository(db),
         backupStore: BackupStore(BackupService(db), FakeBackupFiles()),
+        localeStore: LocaleStore(SettingsRepository(db)),
       ),
     );
     await tester.pumpAndSettle();
@@ -325,6 +329,7 @@ void main() {
         helperRepository: helperRepo,
         reportRepository: ReportRepository(db),
         backupStore: BackupStore(BackupService(db), FakeBackupFiles()),
+        localeStore: LocaleStore(SettingsRepository(db)),
       ),
     );
     await tester.pumpAndSettle();

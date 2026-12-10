@@ -62,7 +62,7 @@
       "name": {"type": "String"}
     }
   },
-  "cannotDeleteHasRecords": "This karigar has lots or payments, so it cannot be deleted. Mark her inactive instead.",
+  "cannotDeleteHasRecords": "This karigar has lots or payments, so it cannot be deleted. Mark the karigar inactive instead.",
   "karigarSaved": "Karigar saved",
 
   "khataTitle": "Khata",
@@ -85,12 +85,6 @@
   "@ledgerForBill": {
     "placeholders": {
       "billNo": {"type": "String"}
-    }
-  },
-  "ledgerBalance": "Balance: {balance}",
-  "@ledgerBalance": {
-    "placeholders": {
-      "balance": {"type": "String"}
     }
   },
   "addPayment": "Add payment",
@@ -123,8 +117,8 @@
   "editAdjustment": "Edit penalty or bonus",
   "kindPenalty": "Penalty",
   "kindBonus": "Bonus",
-  "adjustmentHelpPenalty": "A penalty is deducted from what you owe her.",
-  "adjustmentHelpBonus": "A bonus is added to what you owe her.",
+  "adjustmentHelpPenalty": "A penalty is deducted from what you owe.",
+  "adjustmentHelpBonus": "A bonus is added to what you owe.",
   "adjustmentReason": "Reason",
   "adjustmentReasonRequired": "Write the reason",
   "adjustmentDate": "Date",
@@ -180,7 +174,6 @@
   },
   "useAnyway": "Use anyway",
   "changeIt": "Change it",
-  "atLeastOneItem": "Add at least one item",
   "lotSaved": "Lot saved",
   "deleteLotTitle": "Delete lot?",
   "deleteLotBody": "Bill {billNo} with all its items and received pieces will be removed. This cannot be undone.",
@@ -224,12 +217,6 @@
   "rawMaterial": "Raw material",
   "orderValue": "Order value",
   "earnedSoFar": "Earned so far",
-  "rawMaterialLine": "Raw material {amount}",
-  "@rawMaterialLine": {
-    "placeholders": {
-      "amount": {"type": "String"}
-    }
-  },
   "given": "Given",
   "good": "Good",
   "repair": "Repair",
@@ -285,12 +272,13 @@
   "allReceived": "Everything is received. Nothing is pending.",
 
   "helpersTitle": "Helpers",
-  "helpersComingSoon": "Helper hours and payments will be added in a later step.",
 
   "moreTitle": "More",
   "shopName": "Gayatri Handicraft",
   "shopPhone": "6352077465",
-  "moreComingSoon": "Language settings will be added later.",
+  "languageTitle": "Language",
+  "languageEnglish": "English",
+  "languageGujarati": "ગુજરાતી",
 
   "billDocBill": "BILL",
   "billDocSlip": "DAILY SLIP",
@@ -372,8 +360,6 @@
   "slipColOvertime": "Overtime",
   "slipColTotalHours": "Total hours",
   "slipPayments": "Payments and advances",
-  "slipEarnedHours": "Earned",
-  "slipHelperNone": "Nothing in these dates.",
   "statHelpersToPay": "To pay helpers",
   "statOpenLots": "Open lots",
   "statPendingPieces": "Pieces pending",

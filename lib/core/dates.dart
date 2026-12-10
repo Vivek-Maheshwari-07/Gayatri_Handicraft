@@ -6,7 +6,16 @@ class Dates {
   const Dates._();
 
   static final DateFormat _db = DateFormat('yyyy-MM-dd');
-  static final DateFormat _show = DateFormat('dd MMM yyyy');
+  static String _locale = 'en';
+  static DateFormat _show = DateFormat('dd MMM yyyy');
+
+  static String get locale => _locale;
+
+  static set locale(String value) {
+    if (_locale == value) return;
+    _locale = value;
+    _show = value == 'en' ? DateFormat('dd MMM yyyy') : DateFormat('dd MMM yyyy', value);
+  }
 
   static String toDb(DateTime date) => _db.format(date);
 

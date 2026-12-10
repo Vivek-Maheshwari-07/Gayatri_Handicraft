@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/dates.dart';
 import '../l10n/app_localizations.dart';
 import '../state/backup_store.dart';
+import '../state/locale_store.dart';
 import 'backup/backup_page.dart';
 import 'helper/helper_list_page.dart';
 import 'home/overview_page.dart';
@@ -71,6 +72,8 @@ class _MorePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final last = context.watch<BackupStore>().lastBackup;
+    final localeStore = context.watch<LocaleStore>();
+    final isGu = localeStore.locale.languageCode == 'gu';
     return Scaffold(
       appBar: AppBar(title: Text(t.moreTitle)),
       body: ListView(
@@ -113,15 +116,58 @@ class _MorePage extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
-          Text(
-            t.moreComingSoon,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.outline,
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.language),
+              title: Text(t.languageTitle),
+              subtitle: Text(isGu ? t.languageGujarati : t.languageEnglish),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _pickLanguage(context, localeStore, t),
             ),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _pickLanguage(
+    BuildContext context,
+    LocaleStore localeStore,
+    AppLocalizations t,
+  ) async {
+    final current = localeStore.locale.languageCode;
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(t.languageTitle),
+        content: RadioGroup<String>(
+          groupValue: current,
+          onChanged: (value) => Navigator.of(dialogContext).pop(value),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RadioListTile<String>(
+                value: 'en',
+                title: Text(t.languageEnglish),
+              ),
+              RadioListTile<String>(
+                value: 'gu',
+                title: Text(t.languageGujarati),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(t.cancel),
+          ),
+        ],
+      ),
+    );
+    if (picked != null && picked != current) {
+      await localeStore.setLanguage(picked);
+    }
   }
 }

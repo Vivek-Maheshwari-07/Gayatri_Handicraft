@@ -67,7 +67,7 @@ Payments and advances any time. Slip for a **date range**.
 | 5 | Bill PDF + day slip, shop details page, logo, bundled Roboto fonts | emulator, 73 tests |
 | 6 | Helpers: list/form/detail, hours (one entry per helper per day, upsert), payments, slip PDF for a range, helpers-to-pay on Home | emulator, 99 tests |
 | 7 | Home dashboard, reports, JSON backup / restore (+ share, save, reminder) | emulator, 121 tests |
-| 8 | Gujarati – **started only**: Noto Sans Gujarati fonts are in `assets/fonts/` (not yet in `pubspec.yaml`) | – |
+| 8 | Gujarati UI, locale-aware dates, and shaped-text Gujarati PDFs (bill, day slip, helper slip) | emulator, 129 tests |
 | 9 | Supabase online backup – **not started** | – |
 
 ## 4. Money and data rules (code must keep these)
@@ -81,7 +81,7 @@ Payments and advances any time. Slip for a **date range**.
   One row per helper per day (saving again changes it).
 - A karigar / helper with records **cannot be deleted** (foreign keys `RESTRICT`); mark inactive instead.
 - Schema changes later need `onUpgrade` steps; never edit `schemaV1` for existing databases.
-- The `settings` table holds shop name / phone / address and `last_backup`.
+- The `settings` table holds shop name / phone / address, `last_backup`, and `language`.
 
 ## 5. Architecture in short
 
@@ -91,10 +91,10 @@ Payments and advances any time. Slip for a **date range**.
   `LotStore` and `LedgerStore` call `karigarStore.load` through `onChanged` so balances stay fresh.
 - `PurseManagerApp` (in `lib/main.dart`) receives every store/repository as a constructor parameter, so widget tests
   can build the app with an in-memory database and fakes. Current parameters: `karigarStore, lotStore, ledgerStore,
-  billRepository, helperStore, helperRepository, reportRepository, backupStore`.
+  billRepository, helperStore, helperRepository, reportRepository, backupStore, localeStore`.
 - Backup is a **JSON dump of every table** (`BackupService`) restored in **one transaction** inside the open database
   (so a bad file changes nothing). `BackupFiles` is an interface (share / save / pick) with a fake in tests.
-  `last_backup` is intentionally **not** inside the file.
+  `last_backup` and `language` are intentionally **not** inside the file.
 - Reports and Home numbers come from `ReportRepository` (`dashboard()` and `period(from, to)`).
 
 ## 6. Gotchas and lessons (these cost real time)

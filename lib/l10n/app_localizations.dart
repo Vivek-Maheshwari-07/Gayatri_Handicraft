@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
+import 'app_localizations_gu.dart';
 
 // ignore_for_file: type=lint
 
@@ -89,7 +90,10 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('gu'),
+  ];
 
   /// No description provided for @appTitle.
   ///
@@ -322,7 +326,7 @@ abstract class AppLocalizations {
   /// No description provided for @cannotDeleteHasRecords.
   ///
   /// In en, this message translates to:
-  /// **'This karigar has lots or payments, so it cannot be deleted. Mark her inactive instead.'**
+  /// **'This karigar has lots or payments, so it cannot be deleted. Mark the karigar inactive instead.'**
   String get cannotDeleteHasRecords;
 
   /// No description provided for @karigarSaved.
@@ -396,12 +400,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'for bill {billNo}'**
   String ledgerForBill(String billNo);
-
-  /// No description provided for @ledgerBalance.
-  ///
-  /// In en, this message translates to:
-  /// **'Balance: {balance}'**
-  String ledgerBalance(String balance);
 
   /// No description provided for @addPayment.
   ///
@@ -526,13 +524,13 @@ abstract class AppLocalizations {
   /// No description provided for @adjustmentHelpPenalty.
   ///
   /// In en, this message translates to:
-  /// **'A penalty is deducted from what you owe her.'**
+  /// **'A penalty is deducted from what you owe.'**
   String get adjustmentHelpPenalty;
 
   /// No description provided for @adjustmentHelpBonus.
   ///
   /// In en, this message translates to:
-  /// **'A bonus is added to what you owe her.'**
+  /// **'A bonus is added to what you owe.'**
   String get adjustmentHelpBonus;
 
   /// No description provided for @adjustmentReason.
@@ -775,12 +773,6 @@ abstract class AppLocalizations {
   /// **'Change it'**
   String get changeIt;
 
-  /// No description provided for @atLeastOneItem.
-  ///
-  /// In en, this message translates to:
-  /// **'Add at least one item'**
-  String get atLeastOneItem;
-
   /// No description provided for @lotSaved.
   ///
   /// In en, this message translates to:
@@ -858,12 +850,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Earned so far'**
   String get earnedSoFar;
-
-  /// No description provided for @rawMaterialLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Raw material {amount}'**
-  String rawMaterialLine(String amount);
 
   /// No description provided for @given.
   ///
@@ -1069,12 +1055,6 @@ abstract class AppLocalizations {
   /// **'Helpers'**
   String get helpersTitle;
 
-  /// No description provided for @helpersComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Helper hours and payments will be added in a later step.'**
-  String get helpersComingSoon;
-
   /// No description provided for @moreTitle.
   ///
   /// In en, this message translates to:
@@ -1093,11 +1073,23 @@ abstract class AppLocalizations {
   /// **'6352077465'**
   String get shopPhone;
 
-  /// No description provided for @moreComingSoon.
+  /// No description provided for @languageTitle.
   ///
   /// In en, this message translates to:
-  /// **'Language settings will be added later.'**
-  String get moreComingSoon;
+  /// **'Language'**
+  String get languageTitle;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageGujarati.
+  ///
+  /// In en, this message translates to:
+  /// **'ગુજરાતી'**
+  String get languageGujarati;
 
   /// No description provided for @billDocBill.
   ///
@@ -1513,18 +1505,6 @@ abstract class AppLocalizations {
   /// **'Payments and advances'**
   String get slipPayments;
 
-  /// No description provided for @slipEarnedHours.
-  ///
-  /// In en, this message translates to:
-  /// **'Earned'**
-  String get slipEarnedHours;
-
-  /// No description provided for @slipHelperNone.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing in these dates.'**
-  String get slipHelperNone;
-
   /// No description provided for @statHelpersToPay.
   ///
   /// In en, this message translates to:
@@ -1915,7 +1895,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en'].contains(locale.languageCode);
+      <String>['en', 'gu'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -1926,6 +1906,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return AppLocalizationsEn();
+    case 'gu':
+      return AppLocalizationsGu();
   }
 
   throw FlutterError(

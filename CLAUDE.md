@@ -23,7 +23,7 @@ Start with `README.md`, then `docs/PROJECT_CONTEXT.md`, `docs/REQUIREMENTS.md`, 
 ```powershell
 flutter gen-l10n
 flutter analyze        # must say: No issues found
-flutter test           # all green (121 tests at the end of Phase 7)
+flutter test           # all green (129 tests at the end of Phase 8)
 ```
 Then run on the emulator and look at the real screens (see gotchas in `docs/PROJECT_CONTEXT.md` section 6).
 

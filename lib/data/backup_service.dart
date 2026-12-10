@@ -55,6 +55,8 @@ class BackupService {
   static const String marker = 'gayatri-handicraft-backup';
   static const int formatVersion = 1;
   static const String lastBackupKey = 'last_backup';
+  static const String languageKey = 'language';
+  static const Set<String> excludedSettingsKeys = {lastBackupKey, languageKey};
 
   /// Parents before children, so rows can be inserted in this order and
   /// deleted in the reverse order with foreign keys on.
@@ -82,12 +84,14 @@ class BackupService {
   Future<String> export({DateTime? now}) async {
     final stamp = now ?? DateTime.now();
     final data = <String, Object?>{};
+    final excludedPlaceholders = List.filled(excludedSettingsKeys.length, '?').join(',');
+    final excludedArgs = excludedSettingsKeys.toList();
     for (final table in tables) {
       data[table] = table == 'settings'
           ? await _db.query(
               table,
-              where: 'key != ?',
-              whereArgs: [lastBackupKey],
+              where: 'key NOT IN ($excludedPlaceholders)',
+              whereArgs: excludedArgs,
               orderBy: 'key',
             )
           : await _db.query(table, orderBy: 'id');
@@ -116,16 +120,25 @@ class BackupService {
   /// Replaces everything with the content of [json]. All or nothing.
   Future<void> restore(String json) async {
     final parsed = _parse(json);
+    final excludedPlaceholders = List.filled(excludedSettingsKeys.length, '?').join(',');
+    final excludedArgs = excludedSettingsKeys.toList();
     await _db.transaction((txn) async {
       for (final table in tables.reversed) {
         if (table == 'settings') {
-          await txn.delete(table, where: 'key != ?', whereArgs: [lastBackupKey]);
+          await txn.delete(
+            table,
+            where: 'key NOT IN ($excludedPlaceholders)',
+            whereArgs: excludedArgs,
+          );
         } else {
           await txn.delete(table);
         }
       }
       for (final table in tables) {
         for (final row in parsed.tables[table]!) {
+          if (table == 'settings' && excludedSettingsKeys.contains(row['key'])) {
+            continue;
+          }
           await txn.insert(table, row);
         }
       }

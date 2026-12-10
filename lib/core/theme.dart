@@ -9,6 +9,7 @@ ThemeData buildAppTheme() {
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
+    fontFamilyFallback: const ['NotoSansGujarati'],
     scaffoldBackgroundColor: const Color(0xFFFFFBF5),
     appBarTheme: AppBarTheme(
       backgroundColor: scheme.primary,

@@ -15,11 +15,13 @@ import 'package:purse_manager/data/lot_repository.dart';
 import 'package:purse_manager/data/receipt.dart';
 import 'package:purse_manager/data/receipt_repository.dart';
 import 'package:purse_manager/data/report_repository.dart';
+import 'package:purse_manager/data/settings_repository.dart';
 import 'package:purse_manager/main.dart';
 import 'package:purse_manager/state/backup_store.dart';
 import 'package:purse_manager/state/helper_store.dart';
 import 'package:purse_manager/state/karigar_store.dart';
 import 'package:purse_manager/state/ledger_store.dart';
+import 'package:purse_manager/state/locale_store.dart';
 import 'package:purse_manager/state/lot_store.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -85,10 +87,12 @@ void main() {
         await helperStore.load();
       },
     );
+    final localeStore = LocaleStore(SettingsRepository(db));
     await tester.runAsync(() async {
       await karigarStore.load();
       await helperStore.load();
       await backupStore.load();
+      await localeStore.load();
     });
 
     await tester.pumpWidget(
@@ -101,6 +105,7 @@ void main() {
         helperRepository: helperRepo,
         reportRepository: ReportRepository(db),
         backupStore: backupStore,
+        localeStore: localeStore,
       ),
     );
     await settle(tester);

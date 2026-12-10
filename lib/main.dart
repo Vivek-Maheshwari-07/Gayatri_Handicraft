@@ -1,3 +1,4 @@
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -12,17 +13,22 @@ import 'data/ledger_repository.dart';
 import 'data/lot_repository.dart';
 import 'data/receipt_repository.dart';
 import 'data/report_repository.dart';
+import 'data/settings_repository.dart';
 import 'l10n/app_localizations.dart';
 import 'state/backup_store.dart';
 import 'state/helper_store.dart';
 import 'state/karigar_store.dart';
 import 'state/ledger_store.dart';
+import 'state/locale_store.dart';
 import 'state/lot_store.dart';
 import 'ui/home_shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting();
   final db = await AppDatabase.open();
+  final localeStore = LocaleStore(SettingsRepository(db));
+  await localeStore.load();
   final karigarStore = KarigarStore(KarigarRepository(db))..load();
   final lotStore = LotStore(
     LotRepository(db),
@@ -50,6 +56,7 @@ Future<void> main() async {
       helperRepository: helperRepository,
       reportRepository: ReportRepository(db),
       backupStore: backupStore,
+      localeStore: localeStore,
     ),
   );
 }
@@ -65,6 +72,7 @@ class PurseManagerApp extends StatelessWidget {
     required this.helperRepository,
     required this.reportRepository,
     required this.backupStore,
+    required this.localeStore,
   });
 
   final KarigarStore karigarStore;
@@ -75,6 +83,7 @@ class PurseManagerApp extends StatelessWidget {
   final HelperRepository helperRepository;
   final ReportRepository reportRepository;
   final BackupStore backupStore;
+  final LocaleStore localeStore;
 
   @override
   Widget build(BuildContext context) {
@@ -88,16 +97,20 @@ class PurseManagerApp extends StatelessWidget {
         Provider<HelperRepository>.value(value: helperRepository),
         Provider<ReportRepository>.value(value: reportRepository),
         ChangeNotifierProvider<BackupStore>.value(value: backupStore),
+        ChangeNotifierProvider<LocaleStore>.value(value: localeStore),
       ],
-      child: MaterialApp(
-        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-        theme: buildAppTheme(),
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const HomeShell(),
+      child: Consumer<LocaleStore>(
+        builder: (context, locale, _) => MaterialApp(
+          locale: locale.locale,
+          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          theme: buildAppTheme(),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const HomeShell(),
+        ),
       ),
     );
   }
