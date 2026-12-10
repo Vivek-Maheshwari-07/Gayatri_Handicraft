@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:purse_manager/core/dates.dart';
 import 'package:purse_manager/data/app_database.dart';
@@ -16,6 +18,7 @@ import 'package:purse_manager/data/receipt.dart';
 import 'package:purse_manager/data/receipt_repository.dart';
 import 'package:purse_manager/data/report_repository.dart';
 import 'package:purse_manager/data/settings_repository.dart';
+import 'package:purse_manager/data/supabase_backup_service.dart';
 import 'package:purse_manager/main.dart';
 import 'package:purse_manager/state/backup_store.dart';
 import 'package:purse_manager/state/helper_store.dart';
@@ -23,6 +26,7 @@ import 'package:purse_manager/state/karigar_store.dart';
 import 'package:purse_manager/state/ledger_store.dart';
 import 'package:purse_manager/state/locale_store.dart';
 import 'package:purse_manager/state/lot_store.dart';
+import 'package:purse_manager/state/online_backup_store.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// Stands in for the Android share sheet and file picker.
@@ -87,11 +91,20 @@ void main() {
         await helperStore.load();
       },
     );
-    final localeStore = LocaleStore(SettingsRepository(db));
+    final settingsRepo = SettingsRepository(db);
+    final onlineBackupStore = OnlineBackupStore(
+      SupabaseBackupService(
+        client: MockClient((_) async => http.Response('{}', 500)),
+        settings: settingsRepo,
+      ),
+      BackupService(db),
+    );
+    final localeStore = LocaleStore(settingsRepo);
     await tester.runAsync(() async {
       await karigarStore.load();
       await helperStore.load();
       await backupStore.load();
+      await onlineBackupStore.load();
       await localeStore.load();
     });
 
@@ -105,6 +118,7 @@ void main() {
         helperRepository: helperRepo,
         reportRepository: ReportRepository(db),
         backupStore: backupStore,
+        onlineBackupStore: onlineBackupStore,
         localeStore: localeStore,
       ),
     );

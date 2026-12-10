@@ -5,6 +5,7 @@ import '../../core/dates.dart';
 import '../../data/backup_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/backup_store.dart';
+import 'restore_dialog.dart';
 
 /// Make a backup file, share or save it, or put a backup file back.
 class BackupPage extends StatefulWidget {
@@ -64,11 +65,7 @@ class _BackupPageState extends State<BackupPage> {
       text = picked;
       summary = store.inspect(text);
     } on BackupException catch (e) {
-      _say(switch (e.reason) {
-        BackupProblem.unreadable => t.restoreBadFile,
-        BackupProblem.notOurs => t.restoreNotOurs,
-        BackupProblem.tooNew => t.restoreTooNew,
-      });
+      _say(backupProblemMessage(t, e.reason));
       return;
     } catch (_) {
       _say(t.restoreBadFile);
@@ -76,31 +73,8 @@ class _BackupPageState extends State<BackupPage> {
     }
     if (!mounted) return;
 
-    final created = summary.createdAt;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(t.restoreConfirmTitle),
-        content: Text(
-          t.restoreConfirmBody(
-            created == null ? t.restoreUnknownDate : Dates.display(created),
-            summary.karigars,
-            summary.helpers,
-            summary.lots,
-            summary.payments,
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(t.restoreAction),
-          ),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
+    final ok = await confirmRestoreDialog(context, summary);
+    if (!ok || !mounted) return;
 
     setState(() => _working = true);
     try {

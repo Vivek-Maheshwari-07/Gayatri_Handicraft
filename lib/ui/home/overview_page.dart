@@ -11,6 +11,7 @@ import '../../state/helper_store.dart';
 import '../../state/karigar_store.dart';
 import '../../state/ledger_store.dart';
 import '../../state/lot_store.dart';
+import '../../state/online_backup_store.dart';
 import '../backup/backup_page.dart';
 import '../karigar/karigar_detail_page.dart';
 import '../lot/lot_detail_page.dart';
@@ -52,6 +53,7 @@ class _OverviewPageState extends State<OverviewPage> {
       context.watch<LedgerStore>().version,
       context.watch<HelperStore>().version,
       context.watch<BackupStore>().version,
+      context.watch<OnlineBackupStore>().version,
       Object.hashAll(karigars.all.map((s) => s.karigar.name)),
     );
     if (key != _key) {

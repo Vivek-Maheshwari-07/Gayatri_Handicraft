@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:purse_manager/data/app_database.dart';
 import 'package:purse_manager/data/bill_repository.dart';
@@ -7,6 +9,7 @@ import 'package:purse_manager/data/backup_service.dart';
 import 'package:purse_manager/data/helper_repository.dart';
 import 'package:purse_manager/data/report_repository.dart';
 import 'package:purse_manager/data/settings_repository.dart';
+import 'package:purse_manager/data/supabase_backup_service.dart';
 import 'package:purse_manager/state/backup_store.dart';
 import 'package:purse_manager/data/karigar.dart';
 import 'package:purse_manager/data/karigar_repository.dart';
@@ -21,6 +24,7 @@ import 'package:purse_manager/state/karigar_store.dart';
 import 'package:purse_manager/state/ledger_store.dart';
 import 'package:purse_manager/state/locale_store.dart';
 import 'package:purse_manager/state/lot_store.dart';
+import 'package:purse_manager/state/online_backup_store.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// Stands in for the Android share sheet and file picker.
@@ -79,6 +83,13 @@ void main() {
         helperRepository: HelperRepository(db),
         reportRepository: ReportRepository(db),
         backupStore: BackupStore(BackupService(db), FakeBackupFiles()),
+        onlineBackupStore: OnlineBackupStore(
+          SupabaseBackupService(
+            client: MockClient((_) async => http.Response('{}', 500)),
+            settings: SettingsRepository(db),
+          ),
+          BackupService(db),
+        ),
         localeStore: LocaleStore(SettingsRepository(db)),
       ),
     );
@@ -239,6 +250,13 @@ void main() {
         helperRepository: HelperRepository(db),
         reportRepository: ReportRepository(db),
         backupStore: BackupStore(BackupService(db), FakeBackupFiles()),
+        onlineBackupStore: OnlineBackupStore(
+          SupabaseBackupService(
+            client: MockClient((_) async => http.Response('{}', 500)),
+            settings: SettingsRepository(db),
+          ),
+          BackupService(db),
+        ),
         localeStore: LocaleStore(SettingsRepository(db)),
       ),
     );
@@ -329,6 +347,13 @@ void main() {
         helperRepository: helperRepo,
         reportRepository: ReportRepository(db),
         backupStore: BackupStore(BackupService(db), FakeBackupFiles()),
+        onlineBackupStore: OnlineBackupStore(
+          SupabaseBackupService(
+            client: MockClient((_) async => http.Response('{}', 500)),
+            settings: SettingsRepository(db),
+          ),
+          BackupService(db),
+        ),
         localeStore: LocaleStore(SettingsRepository(db)),
       ),
     );

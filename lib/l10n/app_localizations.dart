@@ -1871,6 +1871,192 @@ abstract class AppLocalizations {
   /// **'This backup was made by a newer version of the app. Update the app first.'**
   String get restoreTooNew;
 
+  /// No description provided for @onlineBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Online backup'**
+  String get onlineBackupTitle;
+
+  /// No description provided for @onlineBackupNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up yet'**
+  String get onlineBackupNotSetUp;
+
+  /// No description provided for @onlineBackupLastOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Last online backup: {date}'**
+  String onlineBackupLastOn(String date);
+
+  /// No description provided for @onlineBackupHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs internet. Saves a copy in your own private Supabase storage.'**
+  String get onlineBackupHelp;
+
+  /// No description provided for @onlineBackupUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Project URL'**
+  String get onlineBackupUrl;
+
+  /// No description provided for @onlineBackupAnonKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Anon / publishable key'**
+  String get onlineBackupAnonKey;
+
+  /// No description provided for @onlineBackupEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail'**
+  String get onlineBackupEmail;
+
+  /// No description provided for @onlineBackupPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get onlineBackupPassword;
+
+  /// No description provided for @onlineBackupPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only needed when signing in'**
+  String get onlineBackupPasswordHint;
+
+  /// No description provided for @onlineBackupSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in & test'**
+  String get onlineBackupSignIn;
+
+  /// No description provided for @onlineBackupSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get onlineBackupSignedInAs;
+
+  /// No description provided for @onlineBackupSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get onlineBackupSignOut;
+
+  /// No description provided for @onlineBackupNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get onlineBackupNow;
+
+  /// No description provided for @onlineBackupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Online backup saved'**
+  String get onlineBackupDone;
+
+  /// No description provided for @onlineBackupSignedInOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in to Supabase'**
+  String get onlineBackupSignedInOk;
+
+  /// No description provided for @onlineBackupSignedOutOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out'**
+  String get onlineBackupSignedOutOk;
+
+  /// No description provided for @onlineBackupCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Online copies'**
+  String get onlineBackupCopies;
+
+  /// No description provided for @onlineBackupRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get onlineBackupRefresh;
+
+  /// No description provided for @onlineBackupNoCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'No online copies yet.'**
+  String get onlineBackupNoCopies;
+
+  /// No description provided for @onlineBackupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from online'**
+  String get onlineBackupRestore;
+
+  /// No description provided for @onlineBackupChooseCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a copy below to restore it.'**
+  String get onlineBackupChooseCopy;
+
+  /// No description provided for @onlineBackupInvalidConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid https:// URL, key and e-mail.'**
+  String get onlineBackupInvalidConfig;
+
+  /// No description provided for @onlineBackupPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the password to sign in.'**
+  String get onlineBackupPasswordRequired;
+
+  /// No description provided for @onlineBackupErrNoInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection or server unreachable.'**
+  String get onlineBackupErrNoInternet;
+
+  /// No description provided for @onlineBackupErrWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong e-mail or password.'**
+  String get onlineBackupErrWrongPassword;
+
+  /// No description provided for @onlineBackupErrSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Session expired. Please sign in again.'**
+  String get onlineBackupErrSessionExpired;
+
+  /// No description provided for @onlineBackupErrNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Project URL, key and e-mail first.'**
+  String get onlineBackupErrNotConfigured;
+
+  /// No description provided for @onlineBackupErrBucket.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage bucket not found or access denied.'**
+  String get onlineBackupErrBucket;
+
+  /// No description provided for @onlineBackupErrTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup file is too large to upload.'**
+  String get onlineBackupErrTooLarge;
+
+  /// No description provided for @onlineBackupErrServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Supabase server error. Try again later.'**
+  String get onlineBackupErrServer;
+
+  /// No description provided for @onlineBackupErrUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Online backup failed. Please try again.'**
+  String get onlineBackupErrUnknown;
+
   /// No description provided for @errorGeneric.
   ///
   /// In en, this message translates to:

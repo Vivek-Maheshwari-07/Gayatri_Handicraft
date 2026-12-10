@@ -1,3 +1,4 @@
+import 'package:http/http.dart' as http;
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -14,6 +15,7 @@ import 'data/lot_repository.dart';
 import 'data/receipt_repository.dart';
 import 'data/report_repository.dart';
 import 'data/settings_repository.dart';
+import 'data/supabase_backup_service.dart';
 import 'l10n/app_localizations.dart';
 import 'state/backup_store.dart';
 import 'state/helper_store.dart';
@@ -21,13 +23,15 @@ import 'state/karigar_store.dart';
 import 'state/ledger_store.dart';
 import 'state/locale_store.dart';
 import 'state/lot_store.dart';
+import 'state/online_backup_store.dart';
 import 'ui/home_shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting();
   final db = await AppDatabase.open();
-  final localeStore = LocaleStore(SettingsRepository(db));
+  final settingsRepository = SettingsRepository(db);
+  final localeStore = LocaleStore(settingsRepository);
   await localeStore.load();
   final karigarStore = KarigarStore(KarigarRepository(db))..load();
   final lotStore = LotStore(
@@ -38,13 +42,21 @@ Future<void> main() async {
   final ledgerStore = LedgerStore(LedgerRepository(db), onChanged: karigarStore.load);
   final helperRepository = HelperRepository(db);
   final helperStore = HelperStore(helperRepository)..load();
+  final backupService = BackupService(db);
+  Future<void> reloadAll() async {
+    await karigarStore.load();
+    await helperStore.load();
+  }
+
   final backupStore = BackupStore(
-    BackupService(db),
+    backupService,
     const DeviceBackupFiles(),
-    onRestored: () async {
-      await karigarStore.load();
-      await helperStore.load();
-    },
+    onRestored: reloadAll,
+  )..load();
+  final onlineBackupStore = OnlineBackupStore(
+    SupabaseBackupService(client: http.Client(), settings: settingsRepository),
+    backupService,
+    onRestored: reloadAll,
   )..load();
   runApp(
     PurseManagerApp(
@@ -56,6 +68,7 @@ Future<void> main() async {
       helperRepository: helperRepository,
       reportRepository: ReportRepository(db),
       backupStore: backupStore,
+      onlineBackupStore: onlineBackupStore,
       localeStore: localeStore,
     ),
   );
@@ -72,6 +85,7 @@ class PurseManagerApp extends StatelessWidget {
     required this.helperRepository,
     required this.reportRepository,
     required this.backupStore,
+    required this.onlineBackupStore,
     required this.localeStore,
   });
 
@@ -83,6 +97,7 @@ class PurseManagerApp extends StatelessWidget {
   final HelperRepository helperRepository;
   final ReportRepository reportRepository;
   final BackupStore backupStore;
+  final OnlineBackupStore onlineBackupStore;
   final LocaleStore localeStore;
 
   @override
@@ -97,6 +112,7 @@ class PurseManagerApp extends StatelessWidget {
         Provider<HelperRepository>.value(value: helperRepository),
         Provider<ReportRepository>.value(value: reportRepository),
         ChangeNotifierProvider<BackupStore>.value(value: backupStore),
+        ChangeNotifierProvider<OnlineBackupStore>.value(value: onlineBackupStore),
         ChangeNotifierProvider<LocaleStore>.value(value: localeStore),
       ],
       child: Consumer<LocaleStore>(

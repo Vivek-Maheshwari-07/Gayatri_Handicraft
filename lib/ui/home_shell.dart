@@ -5,7 +5,9 @@ import '../core/dates.dart';
 import '../l10n/app_localizations.dart';
 import '../state/backup_store.dart';
 import '../state/locale_store.dart';
+import '../state/online_backup_store.dart';
 import 'backup/backup_page.dart';
+import 'backup/online_backup_page.dart';
 import 'helper/helper_list_page.dart';
 import 'home/overview_page.dart';
 import 'karigar/karigar_list_page.dart';
@@ -72,6 +74,7 @@ class _MorePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final last = context.watch<BackupStore>().lastBackup;
+    final lastOnline = context.watch<OnlineBackupStore>().lastOnline;
     final localeStore = context.watch<LocaleStore>();
     final isGu = localeStore.locale.languageCode == 'gu';
     return Scaffold(
@@ -113,6 +116,22 @@ class _MorePage extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const BackupPage()),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.cloud_done_outlined),
+              title: Text(t.onlineBackupTitle),
+              subtitle: Text(
+                lastOnline == null
+                    ? t.onlineBackupNotSetUp
+                    : t.onlineBackupLastOn(Dates.display(lastOnline)),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const OnlineBackupPage()),
               ),
             ),
           ),

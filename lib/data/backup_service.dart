@@ -56,7 +56,20 @@ class BackupService {
   static const int formatVersion = 1;
   static const String lastBackupKey = 'last_backup';
   static const String languageKey = 'language';
-  static const Set<String> excludedSettingsKeys = {lastBackupKey, languageKey};
+  static const String supabaseUrlKey = 'supabase_url';
+  static const String supabaseAnonKeyKey = 'supabase_anon_key';
+  static const String supabaseEmailKey = 'supabase_email';
+  static const String supabaseRefreshTokenKey = 'supabase_refresh_token';
+  static const String lastOnlineBackupKey = 'last_online_backup';
+  static const Set<String> excludedSettingsKeys = {
+    lastBackupKey,
+    languageKey,
+    supabaseUrlKey,
+    supabaseAnonKeyKey,
+    supabaseEmailKey,
+    supabaseRefreshTokenKey,
+    lastOnlineBackupKey,
+  };
 
   /// Parents before children, so rows can be inserted in this order and
   /// deleted in the reverse order with foreign keys on.

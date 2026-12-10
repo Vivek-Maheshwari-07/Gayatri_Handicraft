@@ -992,6 +992,110 @@ class AppLocalizationsGu extends AppLocalizations {
       'આ બેકઅપ એપના નવા વર્ઝનથી બનેલું છે. પહેલાં એપ અપડેટ કરો.';
 
   @override
+  String get onlineBackupTitle => 'ઓનલાઇન બેકઅપ';
+
+  @override
+  String get onlineBackupNotSetUp => 'હજુ સેટ કરેલ નથી';
+
+  @override
+  String onlineBackupLastOn(String date) {
+    return 'છેલ્લો ઓનલાઇન બેકઅપ: $date';
+  }
+
+  @override
+  String get onlineBackupHelp =>
+      'ઇન્ટરનેટ જરૂરી છે. તમારા પોતાના ખાનગી Supabase સ્ટોરેજમાં નકલ સાચવે છે.';
+
+  @override
+  String get onlineBackupUrl => 'પ્રોજેક્ટ URL';
+
+  @override
+  String get onlineBackupAnonKey => 'Anon / પબ્લિશેબલ કી';
+
+  @override
+  String get onlineBackupEmail => 'ઈ-મેલ';
+
+  @override
+  String get onlineBackupPassword => 'પાસવર્ડ';
+
+  @override
+  String get onlineBackupPasswordHint => 'ફક્ત સાઇન ઇન કરતી વખતે જરૂરી';
+
+  @override
+  String get onlineBackupSignIn => 'સાઇન ઇન અને ટેસ્ટ';
+
+  @override
+  String get onlineBackupSignedInAs => 'સાઇન ઇન થયેલ છે';
+
+  @override
+  String get onlineBackupSignOut => 'સાઇન આઉટ';
+
+  @override
+  String get onlineBackupNow => 'હમણાં બેકઅપ લો';
+
+  @override
+  String get onlineBackupDone => 'ઓનલાઇન બેકઅપ સાચવ્યો';
+
+  @override
+  String get onlineBackupSignedInOk => 'Supabase માં સાઇન ઇન થયું';
+
+  @override
+  String get onlineBackupSignedOutOk => 'સાઇન આઉટ થયું';
+
+  @override
+  String get onlineBackupCopies => 'ઓનલાઇન નકલો';
+
+  @override
+  String get onlineBackupRefresh => 'રિફ્રેશ';
+
+  @override
+  String get onlineBackupNoCopies => 'હજુ કોઈ ઓનલાઇન નકલ નથી.';
+
+  @override
+  String get onlineBackupRestore => 'ઓનલાઇનમાંથી રિસ્ટોર';
+
+  @override
+  String get onlineBackupChooseCopy => 'રિસ્ટોર કરવા નીચેની કોઈ નકલ પસંદ કરો.';
+
+  @override
+  String get onlineBackupInvalidConfig =>
+      'સાચું https:// URL, કી અને ઈ-મેલ લખો.';
+
+  @override
+  String get onlineBackupPasswordRequired => 'સાઇન ઇન કરવા પાસવર્ડ લખો.';
+
+  @override
+  String get onlineBackupErrNoInternet =>
+      'ઇન્ટરનેટ નથી અથવા સર્વર મળ્યું નહીં.';
+
+  @override
+  String get onlineBackupErrWrongPassword => 'ખોટો ઈ-મેલ અથવા પાસવર્ડ.';
+
+  @override
+  String get onlineBackupErrSessionExpired =>
+      'સેશન સમાપ્ત થયું. ફરી સાઇન ઇન કરો.';
+
+  @override
+  String get onlineBackupErrNotConfigured =>
+      'પહેલાં પ્રોજેક્ટ URL, કી અને ઈ-મેલ લખો.';
+
+  @override
+  String get onlineBackupErrBucket =>
+      'સ્ટોરેજ બકેટ મળ્યું નહીં અથવા પરવાનગી નથી.';
+
+  @override
+  String get onlineBackupErrTooLarge =>
+      'બેકઅપ ફાઇલ અપલોડ કરવા માટે બહુ મોટી છે.';
+
+  @override
+  String get onlineBackupErrServer =>
+      'Supabase સર્વર ભૂલ. થોડી વાર પછી ફરી પ્રયાસ કરો.';
+
+  @override
+  String get onlineBackupErrUnknown =>
+      'ઓનલાઇન બેકઅપ નિષ્ફળ ગયું. ફરી પ્રયાસ કરો.';
+
+  @override
   String get errorGeneric => 'કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.';
 
   @override

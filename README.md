@@ -23,10 +23,10 @@ Pieces come back over several days, are paid **per piece**, and advances carry f
 | 5 | Bill PDF, day slip, shop details and logo | done |
 | 6 | Helpers: hours, overtime, payments, slips | done |
 | 7 | Home dashboard, reports, backup and restore (file) | done |
-| 8 | Gujarati translation (UI and PDFs) | **not finished** – font added, translations not written yet |
-| 9 | Supabase online backup | **not started** |
+| 8 | Gujarati translation (UI and PDFs) | done |
+| 9 | Supabase online backup | done (tested with mocks; needs real project check by owner) |
 
-121 automated tests pass and `flutter analyze` is clean at the end of Phase 7. Every phase was also
+142 automated tests pass and `flutter analyze` is clean at the end of Phase 9. Every phase was also
 checked by hand on the Android emulator.
 
 ## Features
@@ -88,4 +88,22 @@ project are on different drives).
 
 - The real **shop address** (More → Shop details). The emulator copy has test text.
 - The **Gayatri Mata logo** picture: replace `assets/logo.png` (same file name). It is a temporary "GH" monogram now.
-- For Phase 9: a **Supabase project** (URL + anon key) and one e-mail/password user for the owner.
+- For Phase 9: a **Supabase project** (URL + anon/publishable key) and one e-mail/password user for the owner.
+
+## Supabase setup (for online backup)
+
+1. Create a free Supabase project. In **Project Settings → API** (or **API Keys**), copy the **Project URL** (`https://....supabase.co`) and the **anon / publishable** key.
+2. In **Authentication → Users**, create one e-mail/password user for the owner. In **Authentication → Sign In / Providers**, turn **off** public sign-ups so nobody else can create an account.
+3. In **SQL Editor**, run the SQL below to create the private `backups` bucket and policies:
+
+```sql
+insert into storage.buckets (id, name, public) values ('backups', 'backups', false)
+on conflict (id) do nothing;
+
+create policy "owner reads backups"   on storage.objects for select to authenticated using (bucket_id = 'backups');
+create policy "owner writes backups"  on storage.objects for insert to authenticated with check (bucket_id = 'backups');
+create policy "owner updates backups" on storage.objects for update to authenticated using (bucket_id = 'backups');
+create policy "owner deletes backups" on storage.objects for delete to authenticated using (bucket_id = 'backups');
+```
+
+4. In the app, open **More → Online backup**, enter the URL, key, e-mail and password, and tap **Sign in & test**.

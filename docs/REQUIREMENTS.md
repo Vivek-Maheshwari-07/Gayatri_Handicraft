@@ -81,7 +81,7 @@ helper balance       = helper earned - helper payments
 6. Helpers: hours, payments, slips - **done**
 7. Home dashboard, reports, backup and restore - **done**
 8. Gujarati translation - **done**
-9. Supabase online backup - **after 8** (needs a Supabase project)
+9. Supabase online backup - **done**
 
 ## Still needed from the owner
 - Address text for the bill (More > Shop details).
@@ -130,3 +130,11 @@ helper balance       = helper earned - helper payments
 - All UI strings, date pickers, and dialog buttons use `app_en.arb` and `app_gu.arb`; digits stay Latin (0-9) and amounts keep `₹`. `Dates.display` formats dates in the active locale while `Dates.toDb/fromDb` remain `yyyy-MM-dd`.
 - Theme uses `fontFamilyFallback: ['NotoSansGujarati']` with `NotoSansGujarati` Regular/Bold declared in `pubspec.yaml`.
 - PDFs (lot bill, day slip, helper slip): strings containing Gujarati (U+0A80–U+0AFF) are shaped by Flutter's `TextPainter` (HarfBuzz) with `NotoSansGujarati` + `Roboto` fallback and embedded as 3x-density PNGs via a two-pass `ShapedTextCache` in `lib/pdf/shaped_text.dart`, while pure Latin/number strings stay selectable PDF text.
+
+## Phase 9 notes (Supabase online backup)
+- Implemented via plain REST (`package:http`) in `lib/data/supabase_backup_service.dart` and `lib/state/online_backup_store.dart`, with `android.permission.INTERNET` in `AndroidManifest.xml`.
+- Config (`supabase_url`, `supabase_anon_key`, `supabase_email`), `supabase_refresh_token`, and `last_online_backup` live in `settings` and are excluded from `BackupService.export()` and `BackupService.restore()` so secrets never travel in backups and restores never overwrite phone credentials.
+- Password is used only for `POST /auth/v1/token?grant_type=password` and never stored; access token stays in memory; rotating refresh tokens are persisted on every refresh (including automatic 401 retry).
+- Upload writes both `latest.json` and `Gayatri-Handicraft-backup-YYYY-MM-DD.json` to the private `backups` bucket, records `last_online_backup` only after both succeed, and best-effort prunes dated copies older than 14 without deleting `latest.json`.
+- Restore downloads, inspects, and reuses the shared `confirmRestoreDialog` (`lib/ui/backup/restore_dialog.dart`) with `BackupService.restore`.
+- Home backup reminder treats the newer of `last_backup` and `last_online_backup` as the last backup date.

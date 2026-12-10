@@ -1002,6 +1002,108 @@ class AppLocalizationsEn extends AppLocalizations {
       'This backup was made by a newer version of the app. Update the app first.';
 
   @override
+  String get onlineBackupTitle => 'Online backup';
+
+  @override
+  String get onlineBackupNotSetUp => 'Not set up yet';
+
+  @override
+  String onlineBackupLastOn(String date) {
+    return 'Last online backup: $date';
+  }
+
+  @override
+  String get onlineBackupHelp =>
+      'Needs internet. Saves a copy in your own private Supabase storage.';
+
+  @override
+  String get onlineBackupUrl => 'Project URL';
+
+  @override
+  String get onlineBackupAnonKey => 'Anon / publishable key';
+
+  @override
+  String get onlineBackupEmail => 'E-mail';
+
+  @override
+  String get onlineBackupPassword => 'Password';
+
+  @override
+  String get onlineBackupPasswordHint => 'Only needed when signing in';
+
+  @override
+  String get onlineBackupSignIn => 'Sign in & test';
+
+  @override
+  String get onlineBackupSignedInAs => 'Signed in';
+
+  @override
+  String get onlineBackupSignOut => 'Sign out';
+
+  @override
+  String get onlineBackupNow => 'Back up now';
+
+  @override
+  String get onlineBackupDone => 'Online backup saved';
+
+  @override
+  String get onlineBackupSignedInOk => 'Signed in to Supabase';
+
+  @override
+  String get onlineBackupSignedOutOk => 'Signed out';
+
+  @override
+  String get onlineBackupCopies => 'Online copies';
+
+  @override
+  String get onlineBackupRefresh => 'Refresh';
+
+  @override
+  String get onlineBackupNoCopies => 'No online copies yet.';
+
+  @override
+  String get onlineBackupRestore => 'Restore from online';
+
+  @override
+  String get onlineBackupChooseCopy => 'Tap a copy below to restore it.';
+
+  @override
+  String get onlineBackupInvalidConfig =>
+      'Enter a valid https:// URL, key and e-mail.';
+
+  @override
+  String get onlineBackupPasswordRequired => 'Enter the password to sign in.';
+
+  @override
+  String get onlineBackupErrNoInternet =>
+      'No internet connection or server unreachable.';
+
+  @override
+  String get onlineBackupErrWrongPassword => 'Wrong e-mail or password.';
+
+  @override
+  String get onlineBackupErrSessionExpired =>
+      'Session expired. Please sign in again.';
+
+  @override
+  String get onlineBackupErrNotConfigured =>
+      'Enter Project URL, key and e-mail first.';
+
+  @override
+  String get onlineBackupErrBucket =>
+      'Storage bucket not found or access denied.';
+
+  @override
+  String get onlineBackupErrTooLarge => 'Backup file is too large to upload.';
+
+  @override
+  String get onlineBackupErrServer => 'Supabase server error. Try again later.';
+
+  @override
+  String get onlineBackupErrUnknown =>
+      'Online backup failed. Please try again.';
+
+  @override
   String get errorGeneric => 'Something went wrong. Please try again.';
 
   @override

@@ -60,9 +60,18 @@ class ReportRepository {
     );
     final backup = await _db.query(
       'settings',
-      where: 'key = ?',
-      whereArgs: ['last_backup'],
+      where: 'key IN (?, ?)',
+      whereArgs: ['last_backup', 'last_online_backup'],
     );
+    DateTime? latestBackup;
+    for (final row in backup) {
+      final raw = (row['value'] as String? ?? '').trim();
+      if (raw.isEmpty) continue;
+      final d = Dates.fromDb(raw);
+      if (latestBackup == null || d.isAfter(latestBackup)) {
+        latestBackup = d;
+      }
+    }
 
     return DashboardData(
       openLots: open,
@@ -70,7 +79,7 @@ class ReportRepository {
       lateCount: late.length,
       lateLots: late.take(lateLimit).toList(),
       receivedToday: recv.first['n'] as int,
-      lastBackup: backup.isEmpty ? null : Dates.fromDb(backup.first['value'] as String),
+      lastBackup: latestBackup,
       hasData: (people.first['n'] as int) > 0,
     );
   }
