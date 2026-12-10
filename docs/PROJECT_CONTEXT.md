@@ -71,6 +71,7 @@ Payments and advances any time. Slip for a **date range**.
 | 8 | Gujarati UI, locale-aware dates, and shaped-text Gujarati PDFs (bill, day slip, helper slip) | emulator, 129 tests |
 | 9 | Supabase online backup (REST Auth + Storage, pruning, shared restore confirmation) | emulator (real Supabase checked: sign in, back up, list) + MockClient, 150 tests |
 | 10 | Paper-bill A5 PDF layout (indigo frame, 13-row grid, red bill no., signature box) + ShopDetails fields | emulator + photo check, 152 tests |
+| 11 | Android launcher name (`Gayatri Handicraft`), adaptive/monochrome indigo+saffron `GH` icon, `assets/logo.png` | emulator (drawer + recents), 155 tests |
 
 ## 4. Money and data rules (code must keep these)
 
