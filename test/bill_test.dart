@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:purse_manager/data/app_database.dart';
+import 'package:purse_manager/data/backup_service.dart';
 import 'package:purse_manager/data/bill.dart';
 import 'package:purse_manager/data/bill_repository.dart';
 import 'package:purse_manager/data/karigar.dart';
@@ -96,6 +97,41 @@ void main() {
       expect((await bills.shop()).address, 'Main Road, Unjha');
       await bills.saveAddress('New Market, Unjha');
       expect((await bills.shop()).address, 'New Market, Unjha');
+    });
+
+    test('new shop details save, load, omit empty, and round-trip in backup', () async {
+      await bills.saveDetails(
+        gujaratiName: '  ગાયત્રી હેન્ડીક્રાફ્ટ  ',
+        tagline: '  Purses & Kurtis  ',
+        phone2: ' 9876500000 ',
+        email: ' shop@example.com ',
+        address: ' Market Road ',
+      );
+      final s = await bills.shop();
+      expect(s.gujaratiName, 'ગાયત્રી હેન્ડીક્રાફ્ટ');
+      expect(s.displayGujaratiName, 'ગાયત્રી હેન્ડીક્રાફ્ટ');
+      expect(s.tagline, 'Purses & Kurtis');
+      expect(s.phone2, '9876500000');
+      expect(s.email, 'shop@example.com');
+      expect(s.address, 'Market Road');
+
+      final json = await BackupService(db).export();
+      await bills.saveDetails(
+        gujaratiName: '',
+        tagline: '',
+        phone2: '',
+        email: '',
+        address: '',
+      );
+      expect((await bills.shop()).displayGujaratiName, 'Gayatri Handicraft');
+
+      await BackupService(db).restore(json);
+      final restored = await bills.shop();
+      expect(restored.gujaratiName, 'ગાયત્રી હેન્ડીક્રાફ્ટ');
+      expect(restored.tagline, 'Purses & Kurtis');
+      expect(restored.phone2, '9876500000');
+      expect(restored.email, 'shop@example.com');
+      expect(restored.address, 'Market Road');
     });
   });
 
@@ -255,6 +291,15 @@ void main() {
       );
       expect(String.fromCharCodes(bytes.sublist(0, 5)), '%PDF-');
       expect(bytes.length, greaterThan(5000));
+      // Page size is A5 portrait (419.53 x 595.28 pt).
+      expect(String.fromCharCodes(bytes), contains('/MediaBox[0 0 419.5'));
+    });
+
+    test('paddedRowCount pads to at least 13 rows', () {
+      expect(paddedRowCount(0), 13);
+      expect(paddedRowCount(2), 13);
+      expect(paddedRowCount(13), 13);
+      expect(paddedRowCount(20), 20);
     });
 
     test('a bill without logo and a day slip also work', () async {

@@ -31,5 +31,7 @@ HelperSlipLabels helperSlipLabelsFrom(AppLocalizations t) {
       return t.balanceSettled;
     },
     preparedText: t.billPrepared,
+    paperMobile: t.billPaperMobile,
+    paperName: t.billPaperName,
   );
 }

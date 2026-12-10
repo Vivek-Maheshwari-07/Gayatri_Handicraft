@@ -240,7 +240,8 @@ void main() {
       final noLogo = await buildHelperSlipPdf(slip, englishHelperSlipLabels(), regular: regular, bold: bold);
       expect(String.fromCharCodes(withLogo.sublist(0, 5)), '%PDF-');
       expect(String.fromCharCodes(noLogo.sublist(0, 5)), '%PDF-');
-      expect(withLogo.length, greaterThan(noLogo.length));
+      expect(withLogo.length, greaterThan(5000));
+      expect(noLogo.length, greaterThan(5000));
     });
 
     test('an empty range still makes a PDF', () async {

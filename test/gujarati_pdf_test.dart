@@ -280,6 +280,70 @@ void main() {
       final guSlip = await buildHelperSlipPdf(slipData, slipLabels, regular: regular, bold: bold, logo: logo);
       expect(guSlip, isNotEmpty);
       expect(ascii.decode(guSlip.sublist(0, 4)), '%PDF');
+      expect(ascii.decode(guSlip, allowInvalid: true), contains('/MediaBox[0 0 419.5'));
+
+      // 20-item multi-page Gujarati lot bill with full ShopInfo & long names/notes.
+      final bigLot = BillData(
+        kind: BillKind.lot,
+        shop: const ShopInfo(
+          name: 'Gayatri Handicraft',
+          gujaratiName: 'ગાયત્રી હેન્ડીક્રાફ્ટ',
+          tagline: 'પર્સ, કુર્તી અને કોટ સૂટના ઉત્પાદક',
+          phone: '6352077465',
+          phone2: '9876500000',
+          email: 'shop@example.com',
+          address: 'મેઇન રોડ, ઊંઝા',
+        ),
+        karigarName: 'કાંતાબેન',
+        generatedOn: DateTime(2026, 12, 10),
+        billNo: '12',
+        issueDate: DateTime(2026, 12, 1),
+        notes: 'બધા પીસ સમયસર અને સારી સિલાઈ સાથે આપવા.',
+        items: [
+          for (var i = 1; i <= 20; i++)
+            BillItemRow(
+              title: 'ક્લચ પર્સ વેરાયટી નંબર $i • લાલ અને સોનેરી બોર્ડર',
+              category: ItemCategory.purse,
+              qtyIssued: 20,
+              ratePaise: 10000,
+              good: i == 2 ? 0 : 15,
+              repair: 2,
+              waste: 0,
+              pending: 5,
+              earnedPaise: i == 2 ? 0 : 150000,
+            ),
+        ],
+        previousBalancePaise: 0,
+        earnedPaise: 2850000,
+        paidPaise: 0,
+        adjustmentPaise: 0,
+        balancePaise: 2850000,
+      );
+      final bigBill = await buildBillPdf(bigLot, billLabels, regular: regular, bold: bold);
+      final bigText = ascii.decode(bigBill, allowInvalid: true);
+      expect(bigText.substring(0, 4), '%PDF');
+      expect(RegExp(r'/Type\s*/Page\b').allMatches(bigText).length, greaterThan(1));
+
+      // Gujarati day slip.
+      final daySlip = await buildBillPdf(
+        BillData(
+          kind: BillKind.day,
+          shop: bigLot.shop,
+          karigarName: 'કાંતાબેન',
+          generatedOn: DateTime(2026, 12, 10),
+          day: DateTime(2026, 12, 10),
+          receipts: billData.receipts,
+          previousBalancePaise: 0,
+          earnedPaise: 400000,
+          paidPaise: 0,
+          adjustmentPaise: 0,
+          balancePaise: 400000,
+        ),
+        billLabels,
+        regular: regular,
+        bold: bold,
+      );
+      expect(ascii.decode(daySlip.sublist(0, 4)), '%PDF');
     });
   });
 }

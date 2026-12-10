@@ -646,6 +646,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopDetails => 'Shop details';
 
   @override
+  String get shopGujaratiName => 'Shop name in Gujarati';
+
+  @override
+  String get shopTagline => 'Tagline (printed under name)';
+
+  @override
+  String get shopPhone2 => 'Second phone number';
+
+  @override
+  String get shopEmail => 'E-mail';
+
+  @override
+  String get emailInvalid => 'Enter a valid e-mail or leave it empty';
+
+  @override
   String get shopAddress => 'Address (printed on bills)';
 
   @override
@@ -653,6 +668,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopSaved => 'Shop details saved';
+
+  @override
+  String get billPaperMobile => 'Mo.';
+
+  @override
+  String get billPaperNo => 'No.';
+
+  @override
+  String get billPaperDate => 'Date :';
+
+  @override
+  String get billPaperName => 'Name';
+
+  @override
+  String get billPaperSr => 'Sr.';
+
+  @override
+  String get billPaperItemDetails => 'Item details';
+
+  @override
+  String get billPaperQty => 'Qty';
+
+  @override
+  String get billPaperRate => 'Rate';
+
+  @override
+  String get billPaperAmount => 'Amount ₹';
+
+  @override
+  String get billPaperReceiverSign => 'Receiver\'s signature';
+
+  @override
+  String billPaperForShop(String shop) {
+    return 'For $shop';
+  }
 
   @override
   String get addHelper => 'Add helper';
@@ -1080,6 +1130,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onlineBackupErrWrongPassword => 'Wrong e-mail or password.';
+
+  @override
+  String get onlineBackupErrInvalidKey =>
+      'The key was not accepted. Copy the anon / publishable key again.';
 
   @override
   String get onlineBackupErrSessionExpired =>

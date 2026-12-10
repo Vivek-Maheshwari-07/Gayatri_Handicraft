@@ -138,3 +138,22 @@ helper balance       = helper earned - helper payments
 - Upload writes both `latest.json` and `Gayatri-Handicraft-backup-YYYY-MM-DD.json` to the private `backups` bucket, records `last_online_backup` only after both succeed, and best-effort prunes dated copies older than 14 without deleting `latest.json`.
 - Restore downloads, inspects, and reuses the shared `confirmRestoreDialog` (`lib/ui/backup/restore_dialog.dart`) with `BackupService.restore`.
 - Home backup reminder treats the newer of `last_backup` and `last_online_backup` as the last backup date.
+
+## UI palette (Indigo and saffron)
+- Main (primary): indigo `#2C3E7B` with white (`#FFFFFF`) text; soft container `#E1E6F6` with `#16214A` text.
+- Accent (secondary): saffron `#E38B1C` with `#2A1A05` text; soft saffron `#FBE8CF` with `#4A2A05` text. Saffron is for small highlights (tags, avatars, reminder card, range fill) and never used as text colour on the light page.
+- Surfaces: cream page `#FAF8F3`, white (`#FFFFFF`) cards/dialogs, bottom bar `#F1F3FA` (selected pill `#E1E6F6` / `#16214A`, unselected icon `#5A5F78`).
+- PDFs: header/brand `#2C3E7B`, zebra rows `#EFF2FA`, lines `#C9CFE6`.
+- Fixed balance colours (never changed): red `#B3261E` = to pay, amber `#8A5A00` = advance, green `#2E7D32` = settled. Indigo was chosen so the brand colour never looks like "to pay".
+
+## Phase 10 notes (paper-bill PDF layout)
+- PDFs (lot bill, day slip, helper slip) now use **A5 portrait** (`419.53 x 595.28 pt`, 20 pt margins) with a 1.2 pt indigo (`#2C3E7B`) outer frame (`FullPage` background) on every page.
+- Header block (page 1): top-right `Mo.` phone(s) and `Email :`, centered uppercase English shop name, solid indigo box with white bold Gujarati shop name (fallback to normal name if empty), centered tagline and address.
+- Meta rows: left `No.` / `નં.` with red (`#B3261E`) stamped bill number (or slip title on slips), right `Date :` / `તારીખ :`, and full-width `Name` / `નામ` with a dotted leader line.
+- Lot bill page 1 reproduces the printed bill book: 5-column indigo grid (`Sr. | Item details | Qty | Rate | Amount ₹`, widths `8% / 43% / 15% / 13% / 21%`) showing GOOD pieces (`Qty = 0` still prints), padded to at least **13 rows** (`paddedRowCount`), followed by `* Subject to Bhuj Jurisdiction   * E. & O.E.` + `Total`, and the bottom signature box (`Receiver's signature` / `For {shop}`).
+- Detailed breakdown (items given/good/repair/waste/pending, pieces received, payments/adjustments, summary box, notes) continues on Page 2+ in the same indigo frame.
+- Shop details (`ShopInfo` / `ShopDetailsPage` / `BillRepository`) gained 4 optional fields stored in `settings` (`shop_gujarati_name`, `shop_tagline`, `shop_phone_2`, `shop_email`), included in backups and omitted from PDFs when empty.
+- Pasted URLs are cleaned: a trailing `/rest/v1/`, `/auth/v1` or `/storage/v1` (what the dashboard's Data API page shows) and trailing slashes are removed before saving.
+- A refused anon / publishable key ("Invalid API key") is reported as `SupabaseProblem.invalidKey` with its own message, separate from a wrong e-mail or password; during a token refresh it keeps the saved refresh token.
+- Pruning keeps the 14 newest dated copies sorted by file name (the date is in the name), not by `created_at`.
+- `android:allowBackup="false"` in `AndroidManifest.xml` so Android's own auto-backup never copies the database (it holds the refresh token and the anon key).

@@ -54,6 +54,7 @@ class _OnlineBackupPageState extends State<OnlineBackupPage> {
   String _problemText(AppLocalizations t, SupabaseProblem problem) => switch (problem) {
     SupabaseProblem.noInternet => t.onlineBackupErrNoInternet,
     SupabaseProblem.wrongPassword => t.onlineBackupErrWrongPassword,
+    SupabaseProblem.invalidKey => t.onlineBackupErrInvalidKey,
     SupabaseProblem.sessionExpired => t.onlineBackupErrSessionExpired,
     SupabaseProblem.notConfigured => t.onlineBackupErrNotConfigured,
     SupabaseProblem.bucketMissingOrDenied => t.onlineBackupErrBucket,

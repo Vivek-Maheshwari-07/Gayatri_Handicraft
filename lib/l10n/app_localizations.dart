@@ -1247,6 +1247,36 @@ abstract class AppLocalizations {
   /// **'Shop details'**
   String get shopDetails;
 
+  /// No description provided for @shopGujaratiName.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop name in Gujarati'**
+  String get shopGujaratiName;
+
+  /// No description provided for @shopTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagline (printed under name)'**
+  String get shopTagline;
+
+  /// No description provided for @shopPhone2.
+  ///
+  /// In en, this message translates to:
+  /// **'Second phone number'**
+  String get shopPhone2;
+
+  /// No description provided for @shopEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail'**
+  String get shopEmail;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid e-mail or leave it empty'**
+  String get emailInvalid;
+
   /// No description provided for @shopAddress.
   ///
   /// In en, this message translates to:
@@ -1264,6 +1294,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shop details saved'**
   String get shopSaved;
+
+  /// No description provided for @billPaperMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mo.'**
+  String get billPaperMobile;
+
+  /// No description provided for @billPaperNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No.'**
+  String get billPaperNo;
+
+  /// No description provided for @billPaperDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date :'**
+  String get billPaperDate;
+
+  /// No description provided for @billPaperName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get billPaperName;
+
+  /// No description provided for @billPaperSr.
+  ///
+  /// In en, this message translates to:
+  /// **'Sr.'**
+  String get billPaperSr;
+
+  /// No description provided for @billPaperItemDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Item details'**
+  String get billPaperItemDetails;
+
+  /// No description provided for @billPaperQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get billPaperQty;
+
+  /// No description provided for @billPaperRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get billPaperRate;
+
+  /// No description provided for @billPaperAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount ₹'**
+  String get billPaperAmount;
+
+  /// No description provided for @billPaperReceiverSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver\'s signature'**
+  String get billPaperReceiverSign;
+
+  /// No description provided for @billPaperForShop.
+  ///
+  /// In en, this message translates to:
+  /// **'For {shop}'**
+  String billPaperForShop(String shop);
 
   /// No description provided for @addHelper.
   ///
@@ -2020,6 +2116,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wrong e-mail or password.'**
   String get onlineBackupErrWrongPassword;
+
+  /// No description provided for @onlineBackupErrInvalidKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The key was not accepted. Copy the anon / publishable key again.'**
+  String get onlineBackupErrInvalidKey;
 
   /// No description provided for @onlineBackupErrSessionExpired.
   ///

@@ -45,5 +45,16 @@ BillLabels billLabelsFrom(AppLocalizations t) {
     },
     forBillText: t.ledgerForBill,
     preparedText: t.billPrepared,
+    paperMobile: t.billPaperMobile,
+    paperNo: t.billPaperNo,
+    paperDate: t.billPaperDate,
+    paperName: t.billPaperName,
+    paperSr: t.billPaperSr,
+    paperItemDetails: t.billPaperItemDetails,
+    paperQty: t.billPaperQty,
+    paperRate: t.billPaperRate,
+    paperAmount: t.billPaperAmount,
+    paperReceiverSign: t.billPaperReceiverSign,
+    paperForShop: t.billPaperForShop,
   );
 }

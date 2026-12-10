@@ -30,7 +30,11 @@ class BillRepository {
       name: (values['shop_name'] ?? '').trim().isEmpty
           ? 'Gayatri Handicraft'
           : values['shop_name']!.trim(),
+      gujaratiName: (values['shop_gujarati_name'] ?? '').trim(),
+      tagline: (values['shop_tagline'] ?? '').trim(),
       phone: (values['shop_phone'] ?? '').trim(),
+      phone2: (values['shop_phone_2'] ?? '').trim(),
+      email: (values['shop_email'] ?? '').trim(),
       address: (values['shop_address'] ?? '').trim(),
     );
   }
@@ -42,6 +46,32 @@ class BillRepository {
       {'key': 'shop_address', 'value': address.trim()},
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
+  }
+
+  /// Saves the editable shop details printed on bills and slips.
+  Future<void> saveDetails({
+    required String gujaratiName,
+    required String tagline,
+    required String phone2,
+    required String email,
+    required String address,
+  }) async {
+    final entries = <String, String>{
+      'shop_gujarati_name': gujaratiName.trim(),
+      'shop_tagline': tagline.trim(),
+      'shop_phone_2': phone2.trim(),
+      'shop_email': email.trim(),
+      'shop_address': address.trim(),
+    };
+    await _db.transaction((txn) async {
+      for (final e in entries.entries) {
+        await txn.insert(
+          'settings',
+          {'key': e.key, 'value': e.value},
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+    });
   }
 
   /// The bill of one lot, or null when the lot does not exist.

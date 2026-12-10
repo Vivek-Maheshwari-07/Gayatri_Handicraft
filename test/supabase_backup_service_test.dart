@@ -76,6 +76,27 @@ void main() {
     });
   });
 
+  group('SupabaseConfig pasted URLs', () {
+    test('drops /rest/v1, /auth/v1, /storage/v1 and trailing slashes', () {
+      for (final pasted in [
+        'https://example.supabase.co/rest/v1/',
+        'https://example.supabase.co/rest/v1',
+        'https://example.supabase.co/auth/v1/',
+        'https://example.supabase.co/storage/v1//',
+        'HTTPS://example.supabase.co/REST/V1/',
+        '  https://example.supabase.co/  ',
+      ]) {
+        final norm = SupabaseConfig.normalized(url: pasted, anonKey: fakeKey, email: fakeEmail);
+        expect(norm.url.toLowerCase(), 'https://example.supabase.co', reason: pasted);
+      }
+    });
+  });
+
+  test('Android auto-backup is switched off (tokens must not leave the phone)', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    expect(manifest, contains('android:allowBackup="false"'));
+  });
+
   group('SupabaseBackupService auth & storage', () {
     test('signIn sends exact request, saves refresh token, never saves password', () async {
       await seedConfig();
@@ -119,6 +140,53 @@ void main() {
           isA<SupabaseException>().having((e) => e.problem, 'problem', SupabaseProblem.wrongPassword),
         ),
       );
+    });
+
+    test('a refused key is reported as invalidKey, not as a wrong password', () async {
+      await seedConfig();
+      for (final body in [
+        '{"message":"Invalid API key","hint":"Double check your key."}',
+        '{"message":"No API key found in request"}',
+      ]) {
+        final service = SupabaseBackupService(
+          client: MockClient((_) async => http.Response(body, 401)),
+          settings: settings,
+        );
+        expect(
+          () => service.signIn('whatever'),
+          throwsA(
+            isA<SupabaseException>().having((e) => e.problem, 'problem', SupabaseProblem.invalidKey),
+          ),
+        );
+      }
+      // A plain 400 invalid_credentials is still a wrong password.
+      final wrong = SupabaseBackupService(
+        client: MockClient(
+          (_) async => http.Response('{"error_code":"invalid_credentials"}', 400),
+        ),
+        settings: settings,
+      );
+      expect(
+        () => wrong.signIn('x'),
+        throwsA(
+          isA<SupabaseException>().having((e) => e.problem, 'problem', SupabaseProblem.wrongPassword),
+        ),
+      );
+    });
+
+    test('a refused key during refresh keeps the saved refresh token', () async {
+      await seedConfig(withRefresh: true);
+      final service = SupabaseBackupService(
+        client: MockClient((_) async => http.Response('{"message":"Invalid API key"}', 401)),
+        settings: settings,
+      );
+      await expectLater(
+        service.list(),
+        throwsA(
+          isA<SupabaseException>().having((e) => e.problem, 'problem', SupabaseProblem.invalidKey),
+        ),
+      );
+      expect(await settings.get(BackupService.supabaseRefreshTokenKey), 'refresh-1');
     });
 
     test('refresh saves new token and 401 triggers refresh + retry once', () async {
@@ -227,6 +295,46 @@ void main() {
       final deletedPrefixes = (jsonDecode(deletes.single.body) as Map<String, Object?>)['prefixes']! as List<Object?>;
       expect(deletedPrefixes, hasLength(2));
       expect(deletedPrefixes, isNot(contains('latest.json')));
+    });
+
+    test('prune keeps the 14 newest by file name even if created_at is out of order', () async {
+      await seedConfig(withRefresh: true);
+      final requests = <http.Request>[];
+      // created_at is deliberately the opposite of the file-name date.
+      final dated = [
+        for (var i = 1; i <= 16; i++)
+          {
+            'name': 'Gayatri-Handicraft-backup-2026-12-${i.toString().padLeft(2, '0')}.json',
+            'id': 'id-$i',
+            'created_at': '2026-12-${(17 - i).toString().padLeft(2, '0')}T10:00:00Z',
+            'metadata': {'size': 10},
+          },
+      ];
+      final service = SupabaseBackupService(
+        client: MockClient((req) async {
+          requests.add(req);
+          if (req.url.path.endsWith('/auth/v1/token')) {
+            return http.Response(
+              jsonEncode({'access_token': 'acc', 'refresh_token': 'ref-2', 'expires_in': 3600}),
+              200,
+            );
+          }
+          if (req.url.path.endsWith('/object/list/backups')) {
+            return http.Response(jsonEncode(dated), 200);
+          }
+          return http.Response('{}', 200);
+        }),
+        settings: settings,
+      );
+
+      await service.upload('{}', day: DateTime(2026, 12, 16));
+
+      final delete = requests.singleWhere((r) => r.method == 'DELETE');
+      final prefixes = (jsonDecode(delete.body) as Map<String, Object?>)['prefixes']! as List<Object?>;
+      expect(prefixes, [
+        'Gayatri-Handicraft-backup-2026-12-02.json',
+        'Gayatri-Handicraft-backup-2026-12-01.json',
+      ]);
     });
 
     test('second upload failure does not set last_online_backup; prune failure does not fail upload', () async {

@@ -208,18 +208,18 @@ class _OverviewPageState extends State<OverviewPage> {
 
     return [
       Card(
-        color: scheme.tertiaryContainer,
+        color: scheme.secondaryContainer,
         child: ListTile(
-          leading: Icon(Icons.cloud_upload_outlined, color: scheme.onTertiaryContainer),
+          leading: Icon(Icons.cloud_upload_outlined, color: scheme.onSecondaryContainer),
           title: Text(
             t.backupReminderTitle,
-            style: TextStyle(color: scheme.onTertiaryContainer, fontWeight: FontWeight.w600),
+            style: TextStyle(color: scheme.onSecondaryContainer, fontWeight: FontWeight.w600),
           ),
           subtitle: Text(
             days == null ? t.backupReminderNever : t.backupReminderOld(days),
-            style: TextStyle(color: scheme.onTertiaryContainer),
+            style: TextStyle(color: scheme.onSecondaryContainer),
           ),
-          trailing: Icon(Icons.chevron_right, color: scheme.onTertiaryContainer),
+          trailing: Icon(Icons.chevron_right, color: scheme.onSecondaryContainer),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const BackupPage()),
           ),

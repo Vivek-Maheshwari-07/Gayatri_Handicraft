@@ -11,6 +11,9 @@ import 'settings_repository.dart';
 enum SupabaseProblem {
   noInternet,
   wrongPassword,
+
+  /// The anon / publishable key was refused (not the password).
+  invalidKey,
   sessionExpired,
   notConfigured,
   bucketMissingOrDenied,
@@ -40,9 +43,16 @@ class SupabaseConfig {
     required String anonKey,
     required String email,
   }) {
+    // The dashboard shows ".../rest/v1/" on the Data API page; users paste it
+    // as is. Keep only the project address.
     var cleanUrl = url.trim();
-    while (cleanUrl.endsWith('/')) {
-      cleanUrl = cleanUrl.substring(0, cleanUrl.length - 1);
+    while (true) {
+      final before = cleanUrl;
+      while (cleanUrl.endsWith('/')) {
+        cleanUrl = cleanUrl.substring(0, cleanUrl.length - 1);
+      }
+      cleanUrl = cleanUrl.replaceFirst(_apiSuffix, '');
+      if (cleanUrl == before) break;
     }
     return SupabaseConfig._(
       url: cleanUrl,
@@ -51,7 +61,9 @@ class SupabaseConfig {
     );
   }
 
-  static const SupabaseConfig empty = SupabaseConfig._(url: '', anonKey: '', email: '');
+  static final RegExp _apiSuffix = RegExp(r'/(rest|auth|storage)/v1$', caseSensitive: false);
+
+  static const SupabaseConfig empty =SupabaseConfig._(url: '', anonKey: '', email: '');
 
   final String url;
   final String anonKey;
@@ -154,6 +166,9 @@ class SupabaseBackupService {
       await _applyAuthResponse(res.body);
       return;
     }
+    if (_isKeyProblem(res)) {
+      throw const SupabaseException(SupabaseProblem.invalidKey);
+    }
     if (res.statusCode == 400 || res.statusCode == 401 || res.statusCode == 422) {
       throw const SupabaseException(SupabaseProblem.wrongPassword);
     }
@@ -161,6 +176,14 @@ class SupabaseBackupService {
       throw const SupabaseException(SupabaseProblem.server);
     }
     throw const SupabaseException(SupabaseProblem.unknown);
+  }
+
+  /// Supabase answers a wrong or missing key with "Invalid API key" /
+  /// "No API key found in request"; a wrong password gives a different text.
+  bool _isKeyProblem(http.Response res) {
+    if (res.statusCode < 400 || res.statusCode >= 500) return false;
+    final body = res.body.toLowerCase();
+    return body.contains('api key') || body.contains('apikey');
   }
 
   Future<void> signOut() async {
@@ -268,6 +291,9 @@ class SupabaseBackupService {
         )
         .toList();
     if (dated.length <= maxDatedCopies) return;
+    // The date is in the file name (yyyy-MM-dd), so sorting by name is exact;
+    // created_at does not change when a same-day backup is replaced.
+    dated.sort((a, b) => b.name.compareTo(a.name));
     final toDelete = dated.skip(maxDatedCopies).map((b) => b.name).toList();
     if (toDelete.isEmpty) return;
 
@@ -319,6 +345,10 @@ class SupabaseBackupService {
     if (res.statusCode >= 200 && res.statusCode < 300) {
       await _applyAuthResponse(res.body);
       return _accessToken!;
+    }
+    if (_isKeyProblem(res)) {
+      // The key is wrong, not the session: keep the refresh token.
+      throw const SupabaseException(SupabaseProblem.invalidKey);
     }
     if (res.statusCode == 400 || res.statusCode == 401 || res.statusCode == 403) {
       _accessToken = null;

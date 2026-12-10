@@ -639,6 +639,21 @@ class AppLocalizationsGu extends AppLocalizations {
   String get shopDetails => 'દુકાનની વિગત';
 
   @override
+  String get shopGujaratiName => 'ગુજરાતીમાં દુકાનનું નામ';
+
+  @override
+  String get shopTagline => 'ટેગલાઇન (નામની નીચે છપાશે)';
+
+  @override
+  String get shopPhone2 => 'બીજો ફોન નંબર';
+
+  @override
+  String get shopEmail => 'ઈ-મેલ';
+
+  @override
+  String get emailInvalid => 'સાચો ઈ-મેલ લખો અથવા ખાલી રાખો';
+
+  @override
   String get shopAddress => 'સરનામું (બિલ પર છપાશે)';
 
   @override
@@ -646,6 +661,41 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get shopSaved => 'દુકાનની વિગત સાચવી';
+
+  @override
+  String get billPaperMobile => 'મો.';
+
+  @override
+  String get billPaperNo => 'નં.';
+
+  @override
+  String get billPaperDate => 'તારીખ :';
+
+  @override
+  String get billPaperName => 'નામ';
+
+  @override
+  String get billPaperSr => 'ક્રમ';
+
+  @override
+  String get billPaperItemDetails => 'માલની વિગત';
+
+  @override
+  String get billPaperQty => 'નંગ';
+
+  @override
+  String get billPaperRate => 'ભાવ';
+
+  @override
+  String get billPaperAmount => 'રકમ રૂ.';
+
+  @override
+  String get billPaperReceiverSign => 'માલ લેનારની સહી';
+
+  @override
+  String billPaperForShop(String shop) {
+    return '$shop વતી';
+  }
 
   @override
   String get addHelper => 'હેલ્પર ઉમેરો';
@@ -1070,6 +1120,10 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get onlineBackupErrWrongPassword => 'ખોટો ઈ-મેલ અથવા પાસવર્ડ.';
+
+  @override
+  String get onlineBackupErrInvalidKey =>
+      'કી સ્વીકારાઈ નથી. anon / publishable કી ફરી કૉપી કરો.';
 
   @override
   String get onlineBackupErrSessionExpired =>

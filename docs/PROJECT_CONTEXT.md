@@ -13,6 +13,7 @@ same questions again. Business rules are in [REQUIREMENTS.md](REQUIREMENTS.md); 
   The owner is a single user. **No login, no PIN.** Data stays **offline on the phone**.
 - Separately, **4 to 8 helpers** work in the shop / godown and are **paid per hour**.
 - The app is **Android only** and is tested on the **Android emulator**.
+- UI palette: **Indigo (`#2C3E7B`) and saffron (`#E38B1C`)** on a cream (`#FAF8F3`) page, keeping the three balance colours (`#B3261E` to pay, `#8A5A00` advance, `#2E7D32` settled) untouched.
 - Language: **English first, then Gujarati** (all text must always go through the ARB files, never hard-coded).
 - Backup plan: **first a backup file that can go to Google Drive, later Supabase** online backup.
 
@@ -68,7 +69,8 @@ Payments and advances any time. Slip for a **date range**.
 | 6 | Helpers: list/form/detail, hours (one entry per helper per day, upsert), payments, slip PDF for a range, helpers-to-pay on Home | emulator, 99 tests |
 | 7 | Home dashboard, reports, JSON backup / restore (+ share, save, reminder) | emulator, 121 tests |
 | 8 | Gujarati UI, locale-aware dates, and shaped-text Gujarati PDFs (bill, day slip, helper slip) | emulator, 129 tests |
-| 9 | Supabase online backup (REST Auth + Storage, pruning, shared restore confirmation) | emulator + MockClient, 142 tests |
+| 9 | Supabase online backup (REST Auth + Storage, pruning, shared restore confirmation) | emulator (real Supabase checked: sign in, back up, list) + MockClient, 150 tests |
+| 10 | Paper-bill A5 PDF layout (indigo frame, 13-row grid, red bill no., signature box) + ShopDetails fields | emulator + photo check, 152 tests |
 
 ## 4. Money and data rules (code must keep these)
 

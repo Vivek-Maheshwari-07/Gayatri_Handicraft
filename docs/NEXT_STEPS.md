@@ -1,6 +1,6 @@
 # What is left
 
-State of the working tree when this was written: Phase 9 is complete and green (142 tests, analyzer clean).
+State of the working tree when this was written: Phase 10 is complete and green (152 tests, analyzer clean).
 All planned feature phases (1–9) are done; only the release checklist remains.
 
 ---

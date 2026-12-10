@@ -2,11 +2,27 @@ import 'lot.dart';
 
 /// Shop details printed at the top of every bill. Stored in the settings table.
 class ShopInfo {
-  const ShopInfo({required this.name, this.phone = '', this.address = ''});
+  const ShopInfo({
+    required this.name,
+    this.gujaratiName = '',
+    this.tagline = '',
+    this.phone = '',
+    this.phone2 = '',
+    this.email = '',
+    this.address = '',
+  });
 
   final String name;
+  final String gujaratiName;
+  final String tagline;
   final String phone;
+  final String phone2;
+  final String email;
   final String address;
+
+  /// Gujarati name for the indigo box and signature; falls back to [name].
+  String get displayGujaratiName =>
+      gujaratiName.trim().isEmpty ? name : gujaratiName.trim();
 }
 
 enum BillKind {

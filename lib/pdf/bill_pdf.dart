@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/painting.dart' show TextAlign;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -49,6 +50,17 @@ class BillLabels {
     required this.balanceText,
     required this.forBillText,
     required this.preparedText,
+    required this.paperMobile,
+    required this.paperNo,
+    required this.paperDate,
+    required this.paperName,
+    required this.paperSr,
+    required this.paperItemDetails,
+    required this.paperQty,
+    required this.paperRate,
+    required this.paperAmount,
+    required this.paperReceiverSign,
+    required this.paperForShop,
   });
 
   final String billTitle;
@@ -93,6 +105,18 @@ class BillLabels {
 
   /// "Prepared on 09 Dec 2026"
   final String Function(String date) preparedText;
+
+  final String paperMobile;
+  final String paperNo;
+  final String paperDate;
+  final String paperName;
+  final String paperSr;
+  final String paperItemDetails;
+  final String paperQty;
+  final String paperRate;
+  final String paperAmount;
+  final String paperReceiverSign;
+  final String Function(String shop) paperForShop;
 }
 
 /// Plain English labels, used in tests.
@@ -137,9 +161,24 @@ BillLabels englishBillLabels() => BillLabels(
       : 'Settled',
   forBillText: (n) => 'for bill $n',
   preparedText: (d) => 'Prepared on $d',
+  paperMobile: 'Mo.',
+  paperNo: 'No.',
+  paperDate: 'Date :',
+  paperName: 'Name',
+  paperSr: 'Sr.',
+  paperItemDetails: 'Item details',
+  paperQty: 'Qty',
+  paperRate: 'Rate',
+  paperAmount: 'Amount ₹',
+  paperReceiverSign: "Receiver's signature",
+  paperForShop: (shop) => 'For $shop',
 );
 
-/// Draws a bill (one lot) or a day slip as an A4 PDF.
+/// Number of ruled rows on the paper bill (at least 13, like the printed book).
+int paddedRowCount(int itemCount, {int minRows = 13}) =>
+    itemCount < minRows ? minRows : itemCount;
+
+/// Draws a bill (one lot) or a day slip as an A5 portrait PDF.
 ///
 /// [regular] and [bold] are TrueType fonts that contain the ₹ sign;
 /// [logo] is an optional PNG or JPEG.
@@ -152,76 +191,232 @@ Future<Uint8List> buildBillPdf(
 }) async {
   final baseFont = pw.Font.ttf(ByteData.sublistView(regular));
   final boldFont = pw.Font.ttf(ByteData.sublistView(bold));
-  final logoImage = logo == null ? null : pw.MemoryImage(logo);
 
   pw.Document buildDoc(ShapedTextCache cache) {
     final doc = pw.Document(
       title: data.fileName,
       author: data.shop.name,
-      theme: pw.ThemeData.withFont(base: baseFont, bold: boldFont),
     );
 
+    final isLot = data.kind == BillKind.lot;
+
     pw.Widget header() {
-      final isLot = data.kind == BillKind.lot;
       return pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
         children: [
-          pdfShopHeader(
+          pdfPaperHeader(cache, data.shop, l.paperMobile),
+          pdfPaperMeta(
             cache,
-            data.shop,
-            l.phone,
-            logo: logoImage,
-            rightSide: [
-              cache.text(isLot ? l.billTitle : l.slipTitle, fontSize: 16, bold: true),
-              if (isLot)
-                cache.text('${l.billNo} ${data.billNo}', fontSize: 13, bold: true, color: pdfMaroon)
-              else
-                cache.text(Dates.display(data.day!), fontSize: 13, bold: true, color: pdfMaroon),
-            ],
+            noLabel: isLot ? l.paperNo : l.slipTitle,
+            noValue: isLot ? data.billNo : '',
+            noIsRed: isLot,
+            dateLabel: l.paperDate,
+            dateValue: Dates.display(isLot ? data.issueDate! : data.day!),
+            nameLabel: l.paperName,
+            nameValue: data.karigarName,
           ),
-          pw.SizedBox(height: 8),
-          pw.Divider(color: pdfMaroon, thickness: 1.5),
-          pw.SizedBox(height: 4),
-          pw.Row(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
-              pw.Expanded(
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    cache.text(l.karigar, fontSize: 9, color: pdfGrey),
-                    cache.text(data.karigarName, fontSize: 14, bold: true, maxWidth: 280),
-                    if (data.karigarArea.isNotEmpty)
-                      cache.text(data.karigarArea, fontSize: 10, maxWidth: 280),
-                    if (data.karigarPhone.isNotEmpty)
-                      cache.text('${l.phone}: ${data.karigarPhone}', fontSize: 10, maxWidth: 280),
-                  ],
-                ),
-              ),
-              if (isLot)
-                pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.end,
-                  children: [
-                    pdfKeyValue(cache, '${l.dateGiven}: ', Dates.display(data.issueDate!)),
-                    if (data.dueDate != null) pdfKeyValue(cache, '${l.dueDate}: ', Dates.display(data.dueDate!)),
-                    if (data.rawMaterialPaise > 0)
-                      pdfKeyValue(cache, '${l.rawMaterial}: ', Money.format(data.rawMaterialPaise)),
-                  ],
-                ),
-            ],
-          ),
-          pw.SizedBox(height: 12),
         ],
       );
     }
 
     const right = pw.Alignment.centerRight;
     const left = pw.Alignment.centerLeft;
+    const center = pw.Alignment.center;
 
     final widgets = <pw.Widget>[];
 
+    // Paper-bill table (lot bill page 1).
+    if (isLot) {
+      final rowCount = paddedRowCount(data.items.length);
+      final paperEarned = data.items.fold(0, (s, i) => s + i.earnedPaise);
+      const cellPad = pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3);
+
+      widgets.add(
+        pw.Table(
+          columnWidths: const {
+            0: pw.FlexColumnWidth(8),
+            1: pw.FlexColumnWidth(43),
+            2: pw.FlexColumnWidth(15),
+            3: pw.FlexColumnWidth(13),
+            4: pw.FlexColumnWidth(21),
+          },
+          border: pw.TableBorder.all(color: pdfBrand, width: 0.6),
+          children: [
+            pw.TableRow(
+              decoration: const pw.BoxDecoration(color: pdfBrand),
+              children: [
+                for (final pair in [
+                  (l.paperSr, center, TextAlign.center),
+                  (l.paperItemDetails, left, TextAlign.left),
+                  (l.paperQty, right, TextAlign.right),
+                  (l.paperRate, right, TextAlign.right),
+                  (l.paperAmount, right, TextAlign.right),
+                ])
+                  pw.Container(
+                    alignment: pair.$2,
+                    padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                    child: cache.text(
+                      pair.$1,
+                      fontSize: 8.5,
+                      bold: true,
+                      color: PdfColors.white,
+                      align: pair.$3,
+                    ),
+                  ),
+              ],
+            ),
+            for (var r = 0; r < rowCount; r++)
+              pw.TableRow(
+                children: r < data.items.length
+                    ? [
+                        pw.Container(
+                          alignment: center,
+                          padding: cellPad,
+                          constraints: const pw.BoxConstraints(minHeight: 17),
+                          child: cache.text('${r + 1}', fontSize: 8.5, align: TextAlign.center),
+                        ),
+                        pw.Container(
+                          alignment: left,
+                          padding: cellPad,
+                          constraints: const pw.BoxConstraints(minHeight: 17),
+                          child: cache.text(data.items[r].title, fontSize: 8.5, maxWidth: 145),
+                        ),
+                        pw.Container(
+                          alignment: right,
+                          padding: cellPad,
+                          constraints: const pw.BoxConstraints(minHeight: 17),
+                          child: cache.text('${data.items[r].good}', fontSize: 8.5, align: TextAlign.right),
+                        ),
+                        pw.Container(
+                          alignment: right,
+                          padding: cellPad,
+                          constraints: const pw.BoxConstraints(minHeight: 17),
+                          child: cache.text(
+                            Money.format(data.items[r].ratePaise),
+                            fontSize: 8.5,
+                            align: TextAlign.right,
+                          ),
+                        ),
+                        pw.Container(
+                          alignment: right,
+                          padding: cellPad,
+                          constraints: const pw.BoxConstraints(minHeight: 17),
+                          child: cache.text(
+                            Money.format(data.items[r].earnedPaise),
+                            fontSize: 8.5,
+                            align: TextAlign.right,
+                          ),
+                        ),
+                      ]
+                    : [
+                        for (var c = 0; c < 5; c++) pw.SizedBox(height: 17),
+                      ],
+              ),
+          ],
+        ),
+      );
+
+      // Jurisdiction + Total row (step 7).
+      widgets.add(
+        pw.Table(
+          columnWidths: const {
+            0: pw.FlexColumnWidth(79),
+            1: pw.FlexColumnWidth(21),
+          },
+          border: const pw.TableBorder(
+            left: pw.BorderSide(color: pdfBrand, width: 0.6),
+            right: pw.BorderSide(color: pdfBrand, width: 0.6),
+            bottom: pw.BorderSide(color: pdfBrand, width: 0.6),
+            verticalInside: pw.BorderSide(color: pdfBrand, width: 0.6),
+          ),
+          children: [
+            pw.TableRow(
+              children: [
+                pw.Container(
+                  alignment: left,
+                  padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+                  child: pw.Text(
+                    '* Subject to Bhuj Jurisdiction   * E. & O.E.',
+                    style: const pw.TextStyle(fontSize: 7.5, color: pdfBrand),
+                  ),
+                ),
+                pw.Container(
+                  padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+                  child: pw.Row(
+                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                    children: [
+                      cache.text(l.total, fontSize: 8, bold: true, color: pdfBrand),
+                      cache.text(
+                        Money.format(paperEarned),
+                        fontSize: 8.5,
+                        bold: true,
+                        color: pdfBrand,
+                        align: TextAlign.right,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+
+      // Bottom signature box (step 8).
+      widgets.add(
+        pw.Container(
+          height: 46,
+          padding: const pw.EdgeInsets.fromLTRB(8, 6, 8, 6),
+          decoration: const pw.BoxDecoration(
+            border: pw.Border(
+              left: pw.BorderSide(color: pdfBrand, width: 0.6),
+              right: pw.BorderSide(color: pdfBrand, width: 0.6),
+              bottom: pw.BorderSide(color: pdfBrand, width: 0.6),
+            ),
+          ),
+          child: pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: pw.CrossAxisAlignment.end,
+            children: [
+              cache.text(l.paperReceiverSign, fontSize: 8, color: pdfBrand),
+              cache.text(
+                l.paperForShop(data.shop.displayGujaratiName),
+                fontSize: 8,
+                bold: true,
+                color: pdfBrand,
+                maxWidth: 180,
+                align: TextAlign.right,
+              ),
+            ],
+          ),
+        ),
+      );
+
+      // Full breakdown starts on the next page.
+      widgets.add(pw.NewPage());
+    }
+
+    // Lot details & khata breakdown.
+    if (isLot) {
+      widgets.add(
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 4),
+          child: pw.Wrap(
+            spacing: 12,
+            runSpacing: 2,
+            children: [
+              pdfKeyValue(cache, '${l.dateGiven}: ', Dates.display(data.issueDate!)),
+              if (data.dueDate != null) pdfKeyValue(cache, '${l.dueDate}: ', Dates.display(data.dueDate!)),
+              if (data.rawMaterialPaise > 0)
+                pdfKeyValue(cache, '${l.rawMaterial}: ', Money.format(data.rawMaterialPaise)),
+            ],
+          ),
+        ),
+      );
+    }
+
     // Items given (lot bill only).
-    if (data.kind == BillKind.lot && data.items.isNotEmpty) {
+    if (isLot && data.items.isNotEmpty) {
       final given = data.items.fold(0, (s, i) => s + i.qtyIssued);
       final good = data.items.fold(0, (s, i) => s + i.good);
       final repair = data.items.fold(0, (s, i) => s + i.repair);
@@ -256,8 +451,17 @@ Future<Uint8List> buildBillPdf(
             Money.format(data.items.fold(0, (s, i) => s + i.earnedPaise)),
           ],
           align: {0: left, 1: right, 2: right, 3: right, 4: right, 5: right, 6: right, 7: right},
-          widths: {0: const pw.FlexColumnWidth(3.2)},
-          maxWidths: const {0: 150},
+          widths: const {
+            0: pw.FlexColumnWidth(2.6),
+            1: pw.FlexColumnWidth(1.0),
+            2: pw.FlexColumnWidth(1.0),
+            3: pw.FlexColumnWidth(0.9),
+            4: pw.FlexColumnWidth(1.0),
+            5: pw.FlexColumnWidth(1.0),
+            6: pw.FlexColumnWidth(1.2),
+            7: pw.FlexColumnWidth(1.3),
+          },
+          maxWidths: const {0: 95},
         ),
       );
     }
@@ -351,20 +555,19 @@ Future<Uint8List> buildBillPdf(
         pdfSumRow(cache, l.earned, pdfSignedMoney(data.earnedPaise)),
         if (data.adjustmentPaise != 0) pdfSumRow(cache, l.adjustments, pdfSignedMoney(data.adjustmentPaise)),
         pdfSumRow(cache, l.paid, data.paidPaise == 0 ? Money.format(0) : pdfSignedMoney(-data.paidPaise)),
-        pw.Divider(color: pdfMaroon, height: 10),
+        pw.Divider(color: pdfBrand, height: 10),
         pdfSumRow(cache, l.balanceNow, l.balanceText(data.balancePaise), strong: true),
       ]),
     );
 
     if (data.notes.trim().isNotEmpty) {
       widgets.add(pdfSection(cache, l.notes));
-      widgets.add(cache.text(data.notes.trim(), fontSize: 10, maxWidth: 520));
+      widgets.add(cache.text(data.notes.trim(), fontSize: 10, maxWidth: 360));
     }
 
     doc.addPage(
       pw.MultiPage(
-        pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(32),
+        pageTheme: pdfPaperPageTheme(baseFont, boldFont),
         header: (context) => context.pageNumber == 1 ? header() : pw.SizedBox(),
         footer: (context) => pdfFooter(cache, context, l.preparedText(Dates.display(data.generatedOn))),
         build: (context) => widgets,
